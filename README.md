@@ -5,6 +5,12 @@ A minimal experimental kernel for the 64-bit RISC-V architecture, designed to ru
 ## Current features
 
 - RISC-V startup code and kernel entry point
+- BSS initialization and aligned kernel stack
+- Machine-mode trap vector with register-context capture
+- Trap diagnostics for `mcause`, `mepc`, and `mtval`
+- Fatal panic handler for unhandled traps
+- Lightweight INFO, WARN, and ERROR logging
+- Kernel assertion macro and shared error codes
 - 16550-compatible UART console output and polling input
 - Interactive serial command-line interface
 - Line editing with backspace and a 127-character command limit
@@ -14,8 +20,8 @@ A minimal experimental kernel for the 64-bit RISC-V architecture, designed to ru
 ## Project structure
 
 ```text
-arch/riscv/   RISC-V startup code and linker script
-kernel/       Kernel entry point
+arch/riscv/   RISC-V startup code, trap entry, and linker script
+kernel/       Kernel entry, logging, panic, and trap handling
 io/           UART driver and command-line interface
 include/      Shared headers
 build/        Compiled kernel output
@@ -67,6 +73,10 @@ When the `ink>` prompt appears, try:
 
 Exit QEMU with `Ctrl-A`, then `X` when using `-nographic`.
 
+## Trap handling status
+
+The machine-mode trap vector is installed during startup. It captures the integer register context, reports the trap cause and relevant machine CSRs, then halts through the panic handler. This is an initial diagnostic implementation: it does not yet return from traps, schedule interrupt handlers, configure a timer, or enable device interrupts.
+
 ## Automated checks
 
 The GitHub Actions workflow builds the kernel and runs a QEMU serial-console smoke test. The smoke test checks that the CLI starts and responds to representative commands. It is a basic integration check, not a substitute for manual testing on additional emulators or hardware.
@@ -74,6 +84,8 @@ The GitHub Actions workflow builds the kernel and runs a QEMU serial-console smo
 ## Current limitations
 
 - Polling UART I/O; no interrupt-driven console
+- Trap handling is diagnostic and fatal, not yet recoverable
+- No timer or external interrupt controller configuration
 - No memory management or virtual memory
 - No scheduler or multitasking
 - No filesystem or storage drivers

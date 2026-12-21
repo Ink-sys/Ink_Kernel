@@ -4,13 +4,21 @@
 #include "../include/panic.h"
 
 void kmain(void) {
+    unsigned long trap_vector;
+
     uart_init();
 
+    __asm__ volatile ("csrr %0, mtvec" : "=r"(trap_vector));
     log_info("Ink Kernel booted");
     log_info("Architecture: RISC-V 64-bit");
     log_info("Platform: QEMU virt");
     KASSERT(1 == 1);
     log_info("Kernel assertions: online");
+
+    if ((trap_vector & 3UL) != 0) {
+        kernel_panic("invalid machine trap-vector mode");
+    }
+    log_info("Machine-mode trap vector: installed");
 
     cli_run();
 

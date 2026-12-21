@@ -8,7 +8,7 @@ _start:
     la sp, _stack_top
     andi sp, sp, -16
 
-    /* Clear .bss before entering C code (no initialized globals assumed). */
+    /* Clear .bss before entering C code. */
     la t0, __bss_start
     la t1, __bss_end
 1:
@@ -18,6 +18,10 @@ _start:
     j 1b
 
 2:
+    /* Install the machine-mode trap vector before entering C. */
+    la t0, machine_trap_vector
+    csrw mtvec, t0
+
     call kmain
 
 3:
