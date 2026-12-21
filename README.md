@@ -2,6 +2,14 @@
 
 A minimal experimental kernel for the 64-bit RISC-V architecture, designed to run on the QEMU `virt` machine.
 
+## Creator
+
+**Main creator and project copyright holder:** Abhay Pratap Singh Sengar.
+
+Unless a file or third-party component states otherwise, the original Ink Kernel project source code and documentation are © 2026 Abhay Pratap Singh Sengar. Copyright notices are included in the project source and configuration files.
+
+This attribution does not replace or override the project's GNU Affero General Public License v3.0. Anyone using, modifying, or redistributing the covered code must follow that license and its terms. Third-party components remain the property of their respective owners and are governed by their own licenses.
+
 ## Current features
 
 - RISC-V startup code and kernel entry point
@@ -93,6 +101,14 @@ The GitHub Actions workflow builds the kernel and runs a QEMU serial-console smo
 - No hardware support beyond the current QEMU-oriented platform setup
 
 Ink Kernel is an early-stage learning and experimentation project, not a complete operating system.
+
+## Disclaimer — use at your own risk
+
+Ink Kernel is experimental software supplied **“AS IS” and without warranty of any kind**, to the maximum extent permitted by applicable law. It may contain bugs, incomplete features, or unsafe behavior. It is not intended for production, safety-critical, or mission-critical use.
+
+You are responsible for reviewing, testing, and deciding whether to use this software. Run it in an isolated emulator or disposable test environment first, keep backups, and understand the code before trying it on physical hardware.
+
+To the maximum extent permitted by applicable law, the creator and contributors disclaim responsibility for loss or damage arising from use of, inability to use, modification of, or reliance on this project, including data loss, device damage, service interruption, or security problems. This notice does not exclude or limit any liability or rights that cannot legally be excluded or limited.
 
 ## License
 

@@ -1,3 +1,6 @@
+# Copyright (c) 2026 Abhay Pratap Singh Sengar. All rights reserved.
+# Licensed under the GNU Affero General Public License v3.0; see LICENSE.
+
 CC = riscv64-unknown-elf-gcc
 
 CFLAGS = -nostdlib -Wall -Wextra -mcmodel=medany -march=rv64imac -mabi=lp64 -ffreestanding -fno-builtin

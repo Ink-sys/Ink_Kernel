@@ -1,3 +1,7 @@
+/* Copyright (c) 2026 Abhay Pratap Singh Sengar. All rights reserved.
+ * Licensed under the GNU Affero General Public License v3.0; see LICENSE.
+ */
+
 #include "../io/uart.h"
 #include "../io/cli.h"
 #include "../include/log.h"
