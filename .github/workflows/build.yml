@@ -1,24 +1,47 @@
-name: Build Kernel
+name: Build and test kernel
 
-on: [push]
+on:
+  push:
+    branches: [main, uart-cli]
+  pull_request:
+  workflow_dispatch:
 
 jobs:
-  build:
+  build-and-qemu-smoke-test:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+      - name: Check out source
+        uses: actions/checkout@v4
 
-    - name: Install toolchain
-      run: |
-        sudo apt update
-        sudo apt install -y gcc-riscv64-unknown-elf
+      - name: Install RISC-V toolchain and QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-misc
 
-    - name: Build
-      run: make
+      - name: Build kernel
+        run: make
 
-    - name: Upload artifact
-      uses: actions/upload-artifact@v4
-      with:
-        name: ink-kernel
-        path: build/ink.elf
+      - name: Run CLI smoke test in QEMU
+        shell: bash
+        run: |
+          set +e
+          printf 'help\rinfo\recho CI_OK\rversion\r' | timeout 8s qemu-system-riscv64 \
+            -machine virt -nographic -bios none -kernel build/ink.elf \
+            > qemu-output.log 2>&1
+          qemu_status=$?
+          set -e
+
+          # QEMU is expected to keep running after the commands are processed.
+          if [ "$qemu_status" -ne 0 ] && [ "$qemu_status" -ne 124 ]; then
+            cat qemu-output.log
+            echo "QEMU exited unexpectedly with status $qemu_status"
+            exit 1
+          fi
+
+          cat qemu-output.log
+          grep -Fq "Ink Kernel CLI" qemu-output.log
+          grep -Fq "Available commands:" qemu-output.log
+          grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
+          grep -Fq "CI_OK" qemu-output.log
+          grep -Fq "Ink Kernel version 0.1.0" qemu-output.log

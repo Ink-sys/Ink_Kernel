@@ -1,72 +1,87 @@
 # Ink Kernel
 
-A minimal, experimental kernel built for the RISC-V architecture.
+A minimal experimental kernel for the 64-bit RISC-V architecture, designed to run on the QEMU `virt` machine.
 
----
+## Current features
 
-## Overview
-Ink Kernel is a lightweight bootstrap kernel designed as a starting point for operating system development.  
-It focuses on simplicity, low-level control, and portability.
+- RISC-V startup code and kernel entry point
+- 16550-compatible UART console output and polling input
+- Interactive serial command-line interface
+- Line editing with backspace and a 127-character command limit
+- Built-in commands: `help`, `clear`, `echo`, `info`, and `version`
+- GitHub Actions build and QEMU CLI smoke test
 
-This project is currently in an early stage and is intended for learning, experimentation, and further development.
+## Project structure
 
----
+```text
+arch/riscv/   RISC-V startup code and linker script
+kernel/       Kernel entry point
+io/           UART driver and command-line interface
+include/      Shared headers
+build/        Compiled kernel output
+.github/      CI workflows
+```
 
-## Features
-- Boots on RISC-V (QEMU `virt` machine)
-- Executes kernel entry (`kmain`)
-- Basic UART output
-- Minimal and clean structure
+## Requirements
 
----
+On a Debian/Ubuntu-based system, install the RISC-V bare-metal toolchain, Make, and QEMU:
 
-## Project Structure
-arch/        # Architecture-specific code (RISC-V)
-kernel/      # Core kernel logic
-io/          # Basic input/output (UART)
-include/     # Shared headers
-build/       # Compiled output
-
----
+```sh
+sudo apt update
+sudo apt install -y make gcc-riscv64-unknown-elf qemu-system-misc
+```
 
 ## Build
+
+From the repository root:
+
+```sh
 make
+```
 
----
+The resulting ELF image is `build/ink.elf`.
 
-## Run (QEMU)
+To remove generated build output:
+
+```sh
+make clean
+```
+
+## Run in QEMU
+
+Start the kernel with its UART attached to the terminal:
+
+```sh
 qemu-system-riscv64 -machine virt -nographic -bios none -kernel build/ink.elf
+```
 
----
+When the `ink>` prompt appears, try:
 
-## Current Limitations
-- No input support
-- No memory management
-- No scheduler
-- No drivers
-- No user-space
+| Command | Description |
+| --- | --- |
+| `help` | List available commands |
+| `clear` | Clear a compatible terminal |
+| `echo hello` | Print `hello` |
+| `info` | Display kernel/platform information |
+| `version` | Display the kernel version |
 
-This is a minimal bootstrap kernel, not a full operating system.
+Exit QEMU with `Ctrl-A`, then `X` when using `-nographic`.
 
----
+## Automated checks
 
-## Disclaimer
-This project is experimental and provided as-is.
+The GitHub Actions workflow builds the kernel and runs a QEMU serial-console smoke test. The smoke test checks that the CLI starts and responds to representative commands. It is a basic integration check, not a substitute for manual testing on additional emulators or hardware.
 
-The developer does not take any responsibility for any damage, data loss, or issues that may occur from using, modifying, or running this software.
+## Current limitations
 
-Use at your own risk.
+- Polling UART I/O; no interrupt-driven console
+- No memory management or virtual memory
+- No scheduler or multitasking
+- No filesystem or storage drivers
+- No user space
+- No hardware support beyond the current QEMU-oriented platform setup
 
----
-
-## Roadmap
-- Basic input system
-- Command-line interface (CLI)
-- Interrupt handling
-- Scheduler
-- Multi-architecture support (ARM, RISC-V)
-
----
+Ink Kernel is an early-stage learning and experimentation project, not a complete operating system.
 
 ## License
-GNU AFFERO GENERAL PUBLIC LICENSE Version 3
+
+GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
