@@ -4,21 +4,31 @@ ENTRY(_start)
 SECTIONS {
   . = 0x80000000;
 
-  .text : {
+  .text : ALIGN(4) {
+    *(.text.init)
     *(.text*)
   }
 
-  .rodata : {
+  .rodata : ALIGN(8) {
     *(.rodata*)
   }
 
-  .data : {
+  .data : ALIGN(8) {
+    *(.sdata*)
     *(.data*)
   }
 
-  .bss : {
+  .bss : ALIGN(16) {
+    __bss_start = .;
+    *(.sbss*)
     *(.bss*)
+    *(COMMON)
+    . = ALIGN(16);
+    __bss_end = .;
   }
 
-  _stack_top = . + 0x1000;
+  . = ALIGN(16);
+  _stack_bottom = .;
+  . += 0x4000;
+  _stack_top = .;
 }
