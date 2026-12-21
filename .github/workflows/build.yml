@@ -20,7 +20,8 @@ jobs:
       - name: Install RISC-V toolchain and QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-misc
+          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-riscv
+          command -v qemu-system-riscv64
 
       - name: Build kernel
         run: make
