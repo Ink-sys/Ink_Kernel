@@ -48,3 +48,11 @@ jobs:
           grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
           grep -Fq "CI_OK" qemu-output.log
           grep -Fq "Ink Kernel version 0.1.0" qemu-output.log
+
+      - name: Upload kernel ELF
+        uses: actions/upload-artifact@v4
+        with:
+          name: ink-kernel-elf
+          path: build/ink.elf
+          if-no-files-found: error
+          retention-days: 30
