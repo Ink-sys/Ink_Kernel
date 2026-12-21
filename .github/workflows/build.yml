@@ -11,7 +11,7 @@ on:
 
 jobs:
   build-and-qemu-smoke-test:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     steps:
       - name: Check out source
@@ -20,7 +20,7 @@ jobs:
       - name: Install RISC-V toolchain and QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-riscv
+          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-misc
           command -v qemu-system-riscv64
 
       - name: Build kernel
