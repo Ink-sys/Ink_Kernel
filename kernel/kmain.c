@@ -1,9 +1,11 @@
 #include "../io/uart.h"
+#include "../io/cli.h"
 
 void kmain(void) {
-    uart_puts("Ink Kernel Booted\n");
+    uart_init();
+    uart_puts("\r\nInk Kernel Booted\r\n");
+    cli_run();
 
-    while (1) {
-        // kernel loop
+    for (;;) {
     }
 }
