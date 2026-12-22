@@ -39,6 +39,8 @@ jobs:
             printf 'echo CI_OK\r'
             sleep 0.2
             printf 'version\r'
+            sleep 0.3
+            printf 'ticks\r'
           } | timeout 10s qemu-system-riscv64 \
             -machine virt -nographic -bios none -kernel build/ink.elf \
             > qemu-output.log 2>&1
@@ -58,6 +60,7 @@ jobs:
           grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
           grep -Fq "CI_OK" qemu-output.log
           grep -Fq "Ink Kernel version 0.1.0" qemu-output.log
+          grep -Eq "Timer ticks: [1-9][0-9]*" qemu-output.log
 
       - name: Upload kernel ELF
         uses: actions/upload-artifact@v4
