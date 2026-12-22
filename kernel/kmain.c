@@ -6,18 +6,19 @@
 #include "../io/cli.h"
 #include "../include/log.h"
 #include "../include/panic.h"
+#include "../include/platform.h"
 #include "../include/timer.h"
 
 void kmain(void)
 {
     unsigned long trap_vector;
+    struct platform_memory memory;
 
     uart_init();
 
     __asm__ volatile ("csrr %0, mtvec" : "=r"(trap_vector));
     log_info("Ink Kernel booted");
     log_info("Architecture: RISC-V 64-bit");
-    log_info("Platform: QEMU virt");
     KASSERT(1 == 1);
     log_info("Kernel assertions: online");
 
@@ -25,6 +26,15 @@ void kmain(void)
         kernel_panic("invalid machine trap-vector mode");
 
     log_info("Machine-mode trap vector: installed");
+
+    if (platform_init(boot_fdt_pointer) &&
+        platform_get_memory(&memory)) {
+        log_info("Boot FDT: parsed successfully");
+        log_info("Physical RAM region: discovered");
+    } else {
+        log_warn("Boot FDT unavailable or unsupported; memory discovery disabled");
+    }
+
     timer_init();
     log_info("Machine timer: enabled");
 
