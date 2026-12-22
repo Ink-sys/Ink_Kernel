@@ -5,7 +5,7 @@ name: Build and test kernel
 
 on:
   push:
-    branches: [main, uart-cli, phase1-traps-timer]
+    branches: [main, uart-cli, phase1-traps-timer, ink-os-v1-scope, phase2-console-foundation]
   pull_request:
   workflow_dispatch:
 
@@ -38,6 +38,8 @@ jobs:
             sleep 0.2
             printf 'echo CI_OK\r'
             sleep 0.2
+            printf 'banner\r'
+            sleep 0.2
             printf 'version\r'
             sleep 0.3
             printf 'ticks\r'
@@ -59,6 +61,7 @@ jobs:
           grep -Fq "Available commands:" qemu-output.log
           grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
           grep -Fq "CI_OK" qemu-output.log
+          grep -Fq "INK KERNEL" qemu-output.log
           grep -Fq "Ink Kernel version 0.1.0" qemu-output.log
           grep -Eq "Timer ticks: [1-9][0-9]*" qemu-output.log
 
