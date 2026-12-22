@@ -5,7 +5,7 @@ name: Build and test kernel
 
 on:
   push:
-    branches: [main, uart-cli]
+    branches: [main, uart-cli, phase1-traps-timer]
   pull_request:
   workflow_dispatch:
 
