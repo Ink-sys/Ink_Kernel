@@ -46,18 +46,24 @@ static void print_unsigned(unsigned long value) {
 }
 
 static void print_prompt(void) {
-    uart_puts("ink> ");
+    console_set_color(CONSOLE_COLOR_GREEN);
+    uart_puts("<INK>");
+    console_reset_color();
+    uart_putc(' ');
 }
 
 static void print_help(void) {
-    uart_puts("Available commands:\r\n");
-    uart_puts("  help     Show this help message\r\n");
-    uart_puts("  banner   Display the Ink ASCII banner\r\n");
-    uart_puts("  clear    Clear the terminal screen\r\n");
-    uart_puts("  echo     Print text to the terminal\r\n");
-    uart_puts("  info     Show kernel information\r\n");
-    uart_puts("  version  Show kernel version\r\n");
-    uart_puts("  ticks    Show delivered machine timer interrupts\r\n");
+    uart_puts("Ink Kernel commands:\r\n");
+    uart_puts("  help      Show available commands\r\n");
+    uart_puts("  about     Show project summary\r\n");
+    uart_puts("  banner    Display the ASCII banner\r\n");
+    uart_puts("  clear     Clear the terminal screen\r\n");
+    uart_puts("  echo TEXT Print TEXT to the terminal\r\n");
+    uart_puts("  info      Show architecture and platform\r\n");
+    uart_puts("  status    Show current kernel status\r\n");
+    uart_puts("  version   Show kernel version\r\n");
+    uart_puts("  ticks     Show delivered machine timer interrupts\r\n");
+    uart_puts("  uptime    Show uptime in seconds (QEMU timer estimate)\r\n");
 }
 
 static void execute_command(const char *command) {
@@ -79,13 +85,28 @@ static void execute_command(const char *command) {
         uart_puts("Ink Kernel\r\n");
         uart_puts("Architecture: RISC-V 64-bit\r\n");
         uart_puts("Platform: QEMU virt\r\n");
-        uart_puts("Console: 16550 UART + ANSI text helpers\r\n");
+        uart_puts("Privilege: Machine Mode (M-mode)\r\n");
+        uart_puts("Console: 16550-compatible UART\r\n");
+    } else if (string_equal(command, "about")) {
+        uart_puts("Ink Kernel is an experimental 64-bit RISC-V kernel.\r\n");
+        uart_puts("Current focus: kernel console and command interface.\r\n");
+    } else if (string_equal(command, "status")) {
+        uart_puts("Kernel status: running\r\n");
+        uart_puts("Execution mode: Machine Mode (M-mode)\r\n");
+        uart_puts("Timer: ");
+        print_unsigned(timer_get_ticks());
+        uart_puts(" ticks delivered\r\n");
     } else if (string_equal(command, "version")) {
         uart_puts("Ink Kernel version 0.1.0\r\n");
     } else if (string_equal(command, "ticks")) {
         uart_puts("Timer ticks: ");
         print_unsigned(timer_get_ticks());
         uart_puts("\r\n");
+    } else if (string_equal(command, "uptime")) {
+        uart_puts("Uptime estimate: ");
+        print_unsigned(timer_get_ticks());
+        uart_puts(" seconds\r\n");
+        uart_puts("(Based on the current QEMU virt 10 MHz timer configuration.)\r\n");
     } else {
         uart_puts("Unknown command: ");
         uart_puts(command);
@@ -97,6 +118,7 @@ void cli_run(void) {
     char buffer[CLI_BUFFER_SIZE];
     unsigned int length = 0;
     int skip_lf = 0;
+    int overflow = 0;
 
     console_print_banner();
     uart_puts("Ink Kernel CLI\r\n");
@@ -113,20 +135,30 @@ void cli_run(void) {
 
         if (c == '\r' || c == '\n') {
             uart_puts("\r\n");
-            buffer[length] = '\0';
-            execute_command(buffer);
+            if (overflow) {
+                uart_puts("Error: command exceeds 127 characters; input discarded.\r\n");
+            } else {
+                buffer[length] = '\0';
+                execute_command(buffer);
+            }
             length = 0;
+            overflow = 0;
             skip_lf = (c == '\r');
             print_prompt();
         } else if (c == '\b' || c == 0x7f) {
-            if (length > 0) {
+            if (overflow) {
+                /* Keep discarding until Enter so a truncated command never runs. */
+            } else if (length > 0) {
                 length--;
                 uart_puts("\b \b");
             }
         } else if (c >= 32 && c <= 126) {
-            if (length < CLI_BUFFER_SIZE - 1) {
+            if (length < CLI_BUFFER_SIZE - 1 && !overflow) {
                 buffer[length++] = c;
                 uart_putc(c);
+            } else if (!overflow) {
+                overflow = 1;
+                uart_puts("\r\nInput limit reached; command will be discarded.\r\n");
             }
         }
     }
