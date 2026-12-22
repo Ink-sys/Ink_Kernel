@@ -1,13 +1,15 @@
-/* Copyright (c) 2026 Abhay Pratap Singh Sengar. All rights reserved.
+/*
+ * Copyright (c) 2026 Abhay Pratap Singh Sengar.
  * Licensed under the GNU Affero General Public License v3.0; see LICENSE.
  */
-
 #include "../io/uart.h"
 #include "../io/cli.h"
 #include "../include/log.h"
 #include "../include/panic.h"
+#include "../include/timer.h"
 
-void kmain(void) {
+void kmain(void)
+{
     unsigned long trap_vector;
 
     uart_init();
@@ -19,12 +21,13 @@ void kmain(void) {
     KASSERT(1 == 1);
     log_info("Kernel assertions: online");
 
-    if ((trap_vector & 3UL) != 0) {
+    if ((trap_vector & 3UL) != 0)
         kernel_panic("invalid machine trap-vector mode");
-    }
+
     log_info("Machine-mode trap vector: installed");
+    timer_init();
+    log_info("Machine timer: enabled");
 
     cli_run();
-
     kernel_panic("CLI returned unexpectedly");
 }
