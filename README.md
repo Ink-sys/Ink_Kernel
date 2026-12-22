@@ -2,7 +2,7 @@
 
 **Ink Kernel v0.1.0** is an experimental 64-bit RISC-V kernel. The current development focus is the kernel foundation and its interactive serial console; this project is not yet a complete operating system.
 
-It currently boots on the QEMU `virt` machine in Machine Mode (M-mode). User mode, virtual memory, physical memory allocation, scheduling, system calls, and storage are not implemented.
+It currently boots on the QEMU `virt` machine in Machine Mode (M-mode). User mode, virtual memory, scheduling, system calls, and storage are not implemented. Initial physical RAM discovery and a bounded single-hart physical page allocator are implemented for the current QEMU bring-up target.
 
 ## Project ownership and license
 
@@ -20,7 +20,7 @@ Unless a file or third-party component states otherwise, original Ink Kernel sou
 - Interactive command-line interface with backspace and a 127-character command limit
 - ANSI terminal clear and banner color helpers
 - INFO, WARN, and ERROR logging; panic handler; kernel assertions
-- GitHub Actions build and QEMU command-line smoke test
+- Boot-time FDT parsing for the first RAM bank and `meminfo` reporting\n- A 4 KiB physical page allocator with kernel/FDT reservations and `memtest` smoke test\n- GitHub Actions build and QEMU command-line smoke test
 
 ## Kernel console
 
@@ -43,7 +43,7 @@ Available commands:
 | `status` | Show running status and delivered timer ticks |
 | `version` | Show the kernel version |
 | `ticks` | Show delivered machine timer interrupts |
-| `uptime` | Show an uptime estimate from the timer tick count |
+| `uptime` | Show an uptime estimate from the timer tick count |\n| `meminfo` | Show the discovered physical RAM region and FDT address |\n| `memtest` | Allocate two distinct pages, free them, and verify the free-page count is restored |
 
 The current `uptime` output is an estimate based on the configured QEMU `virt` timer frequency. It is not a portable real-time clock.
 
@@ -104,7 +104,7 @@ uptime
 
 Exit QEMU with `Ctrl-A`, then `X` when using `-nographic`.
 
-## Timer and trap scope
+## Physical memory scope\n\nThe boot FDT parser currently discovers the first RAM bank and reports its base and size. The physical page allocator manages up to the first 1 GiB of that bank in 4 KiB pages, using a statically allocated bitmap. It reserves the kernel image and boot FDT before exposing pages. Returned page addresses are physical addresses cast to pointers under the current QEMU `virt` identity-address assumption; this is not a virtual-memory allocator. The allocator is single-hart only and has no locking, does not yet parse all FDT reserved-memory regions or multiple RAM banks, and is not a general board-support implementation. `memtest` is a boot-console smoke test, not exhaustive allocator verification.\n\n## Timer and trap scope
 
 The current timer implementation targets hart 0 on QEMU `virt` and assumes a 10 MHz timebase with the QEMU CLINT-compatible register layout. It is not yet discovered through the device tree and is not portable to arbitrary RISC-V boards.
 
