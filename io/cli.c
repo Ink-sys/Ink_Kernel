@@ -6,6 +6,7 @@
 #include "uart.h"
 #include "console.h"
 #include "../include/timer.h"
+#include "../include/platform.h"
 
 #define CLI_BUFFER_SIZE 128
 
@@ -43,6 +44,14 @@ static void print_unsigned(unsigned long value) {
 
     while (count > 0)
         uart_putc(digits[--count]);
+}
+
+static void print_hex(unsigned long value) {
+    static const char digits[] = "0123456789abcdef";
+    int shift;
+    uart_puts("0x");
+    for (shift = 60; shift >= 0; shift -= 4)
+        uart_putc(digits[(value >> shift) & 0xFUL]);
 }
 
 static void print_prompt(void) {
@@ -87,6 +96,20 @@ static void execute_command(const char *command) {
         uart_puts("Platform: QEMU virt\r\n");
         uart_puts("Privilege: Machine Mode (M-mode)\r\n");
         uart_puts("Console: 16550-compatible UART\r\n");
+    } else if (string_equal(command, "meminfo")) {
+        struct platform_memory memory;
+        if (platform_get_memory(&memory)) {
+            uart_puts("Physical RAM base: ");
+            print_hex(memory.base);
+            uart_puts("\\r\\nPhysical RAM size: ");
+            print_unsigned(memory.size);
+            uart_puts(" bytes\\r\\n");
+            uart_puts("FDT address: ");
+            print_hex(platform_fdt_address());
+            uart_puts("\\r\\n");
+        } else {
+            uart_puts("Physical RAM discovery is unavailable.\\r\\n");
+        }
     } else if (string_equal(command, "about")) {
         uart_puts("Ink Kernel is an experimental 64-bit RISC-V kernel.\r\n");
         uart_puts("Current focus: kernel console and command interface.\r\n");
