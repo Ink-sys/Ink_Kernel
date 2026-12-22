@@ -18,6 +18,11 @@ SECTIONS {
   }
 
   .data : ALIGN(8) {
+    /*
+     * Place the RISC-V global pointer near the start of the small-data
+     * region. Startup loads this symbol with relaxation disabled.
+     */
+    __global_pointer$ = . + 0x800;
     *(.sdata*)
     *(.data*)
   }
