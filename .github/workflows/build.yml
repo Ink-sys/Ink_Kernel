@@ -38,6 +38,8 @@ jobs:
             sleep 0.2
             printf 'meminfo\r'
             sleep 0.2
+            printf 'memtest\r'
+            sleep 0.2
             printf 'about\r'
             sleep 0.2
             printf 'status\r'
@@ -71,7 +73,8 @@ jobs:
           grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
           grep -Fq "Boot FDT: parsed successfully" qemu-output.log
           grep -Fq "Physical RAM base: 0x" qemu-output.log
-          grep -Fq "Physical RAM size: " qemu-output.log\n          grep -Fq "Page allocator smoke test: PASS" qemu-output.log
+          grep -Fq "Physical RAM size: " qemu-output.log
+          grep -Fq "Page allocator smoke test: PASS" qemu-output.log
           grep -Fq "Current focus: kernel console and command interface." qemu-output.log
           grep -Fq "Kernel status: running" qemu-output.log
           grep -Fq "CI_OK" qemu-output.log
