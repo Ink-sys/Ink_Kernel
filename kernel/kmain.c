@@ -7,6 +7,7 @@
 #include "../include/log.h"
 #include "../include/panic.h"
 #include "../include/platform.h"
+#include "../include/physmem.h"
 #include "../include/timer.h"
 
 void kmain(void)
@@ -31,6 +32,10 @@ void kmain(void)
         platform_get_memory(&memory)) {
         log_info("Boot FDT: parsed successfully");
         log_info("Physical RAM region: discovered");
+        if (physmem_init())
+            log_info("Physical page allocator: initialized");
+        else
+            log_warn("Physical page allocator: initialization failed");
     } else {
         log_warn("Boot FDT unavailable or unsupported; memory discovery disabled");
     }
