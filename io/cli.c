@@ -7,6 +7,7 @@
 #include "console.h"
 #include "../include/timer.h"
 #include "../include/platform.h"
+#include "../include/physmem.h"
 
 #define CLI_BUFFER_SIZE 128
 
@@ -110,6 +111,15 @@ static void execute_command(const char *command) {
         } else {
             uart_puts("Physical RAM discovery is unavailable.\\r\\n");
         }
+    } else if (string_equal(command, "memtest")) {
+        uint64 before = physmem_free_pages();
+        void *first = physmem_alloc_page();
+        void *second = physmem_alloc_page();
+        int ok = first != (void *)0 && second != (void *)0 && first != second;
+        if (first && !physmem_free_page(first)) ok = 0;
+        if (second && !physmem_free_page(second)) ok = 0;
+        if (physmem_free_pages() != before) ok = 0;
+        uart_puts(ok ? "Page allocator smoke test: PASS\\r\\n" : "Page allocator smoke test: FAIL\\r\\n");
     } else if (string_equal(command, "about")) {
         uart_puts("Ink Kernel is an experimental 64-bit RISC-V kernel.\r\n");
         uart_puts("Current focus: kernel console and command interface.\r\n");
