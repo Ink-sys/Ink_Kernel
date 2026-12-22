@@ -1,8 +1,8 @@
 # Ink Kernel
 
-**Ink Kernel v0.1.0** is the first planned foundation release of an experimental 64-bit RISC-V kernel. Its long-term purpose is to provide the kernel layer on which a small operating system can be built.
+**Ink Kernel v0.1.0** is an experimental 64-bit RISC-V kernel. The current development focus is the kernel foundation and its interactive serial console; this project is not yet a complete operating system.
 
-At this stage it boots on the QEMU `virt` machine in Machine Mode (M-mode). It is a kernel-development foundation, **not yet a complete OS-ready platform**: user mode, virtual memory, physical memory allocation, scheduling, system calls, and storage are still future milestones.
+It currently boots on the QEMU `virt` machine in Machine Mode (M-mode). User mode, virtual memory, physical memory allocation, scheduling, system calls, and storage are not implemented.
 
 ## Project ownership and license
 
@@ -10,25 +10,51 @@ At this stage it boots on the QEMU `virt` machine in Machine Mode (M-mode). It i
 
 Unless a file or third-party component states otherwise, original Ink Kernel source code and documentation are © 2026 Abhay Pratap Singh Sengar. This attribution does not replace or override the GNU Affero General Public License v3.0. Third-party components remain governed by their own licenses.
 
-## v0.1.0 foundation features
+## Current kernel features
 
-- RV64 startup and kernel entry point
-- BSS initialization and 16-byte-aligned kernel stack
+- RV64 startup, kernel entry point, BSS initialization, and aligned kernel stack
 - Machine-mode trap vector with integer register save/restore and `mret`
 - Fatal diagnostics for unhandled traps (`mcause`, `mepc`, and `mtval`)
-- QEMU `virt` machine timer driver with a periodic tick counter
-- CLI `ticks` command for observing delivered timer interrupts
+- QEMU `virt` machine timer with a periodic tick counter
 - 16550-compatible UART console with polling input
-- Interactive CLI with backspace and a 127-character command limit
+- Interactive command-line interface with backspace and a 127-character command limit
+- ANSI terminal clear and banner color helpers
 - INFO, WARN, and ERROR logging; panic handler; kernel assertions
-- GitHub Actions build and QEMU smoke test, including a timer-tick assertion
+- GitHub Actions build and QEMU command-line smoke test
+
+## Kernel console
+
+The serial console displays the prompt:
+
+```text
+<INK>
+```
+
+Available commands:
+
+| Command | Description |
+| --- | --- |
+| `help` | List available commands |
+| `about` | Show a short project summary |
+| `banner` | Display the ASCII banner |
+| `clear` | Clear the terminal (ANSI/VT100 compatible terminal) |
+| `echo TEXT` | Print text |
+| `info` | Show architecture, platform, privilege mode, and console |
+| `status` | Show running status and delivered timer ticks |
+| `version` | Show the kernel version |
+| `ticks` | Show delivered machine timer interrupts |
+| `uptime` | Show an uptime estimate from the timer tick count |
+
+The current `uptime` output is an estimate based on the configured QEMU `virt` timer frequency. It is not a portable real-time clock.
+
+This is a kernel command interface, not a filesystem shell. File and directory operations are not available because a filesystem and storage layer have not been implemented.
 
 ## Project structure
 
 ```text
 arch/riscv/   RISC-V startup, trap entry, and linker script
 kernel/       Kernel entry, logging, panic, traps, and timer
-io/           UART driver and command-line interface
+io/           UART driver, console helpers, and command-line interface
 include/      Shared kernel interfaces
 build/        Generated kernel ELF (not source)
 docs/         Architecture and development roadmap
@@ -64,7 +90,17 @@ make clean
 qemu-system-riscv64 -machine virt -nographic -bios none -kernel build/ink.elf
 ```
 
-At the `ink>` prompt, try `help`, `info`, `echo hello`, `version`, and `ticks`.
+At the `<INK>` prompt, try:
+
+```text
+help
+info
+echo hello
+status
+version
+ticks
+uptime
+```
 
 Exit QEMU with `Ctrl-A`, then `X` when using `-nographic`.
 
@@ -74,23 +110,15 @@ The current timer implementation targets hart 0 on QEMU `virt` and assumes a 10 
 
 The trap entry saves the integer register context, dispatches the machine timer interrupt, restores the saved context, and executes `mret`. Unexpected synchronous exceptions and unsupported interrupts remain fatal. This is not yet a general exception-recovery system. FPU/vector state is not saved; the current build target does not enable those extensions.
 
-## Roadmap toward an OS-capable kernel
+## Future direction
 
-The intended dependency order is:
+The longer-term roadmap describes possible kernel milestones beyond the current console-focused work, including platform discovery, memory management, privilege separation, scheduling, and storage. Those components are not claimed as implemented in this release.
 
-1. **CPU and interrupt foundation:** robust trap frames, timer, synchronization, interrupt tests.
-2. **Platform and memory:** FDT discovery, physical allocator, heap, stack guards, Sv39 virtual memory.
-3. **Privilege and execution:** S-mode transition, SBI/boot abstraction, U-mode, syscalls, process structures.
-4. **Multitasking and devices:** scheduler, SMP, PLIC, interrupt-driven UART.
-5. **Storage and user-facing OS services:** VirtIO block, VFS/filesystem, initramfs, and a richer shell.
-
-A kernel can be called a practical base for a first OS only after the memory, privilege, syscall, scheduling, and user-space interfaces are implemented and tested. v0.1.0 is the beginning of that foundation, not the finish line.
-
-See [docs/ROADMAP.md](docs/ROADMAP.md) for milestone definitions.
+See [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones.
 
 ## Automated checks
 
-GitHub Actions builds the ELF, boots QEMU, exercises CLI commands, checks that the timer tick count is nonzero, and uploads the kernel artifact. This is a focused integration test, not a substitute for additional unit tests, emulators, or hardware validation.
+GitHub Actions builds the ELF, boots QEMU, exercises the command interface, checks that the timer tick count is nonzero, and uploads the kernel artifact. This is a focused integration test, not a substitute for additional unit tests, emulators, or hardware validation.
 
 ## Disclaimer
 
