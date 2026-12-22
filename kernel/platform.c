@@ -17,6 +17,7 @@ uint64 boot_fdt_pointer;
 static struct platform_memory discovered_memory;
 static int memory_found;
 static uint64 active_fdt;
+static uint64 active_fdt_size;
 
 static uint32 read_be32(const uint8 *p)
 {
@@ -66,6 +67,7 @@ int platform_init(uint64 fdt_address)
 
     memory_found = 0;
     active_fdt = 0;
+    active_fdt_size = 0;
     if (fdt_address == 0)
         return 0;
 
@@ -172,6 +174,7 @@ int platform_init(uint64 fdt_address)
         return 0;
 
     active_fdt = fdt_address;
+    active_fdt_size = total_size;
     return 1;
 }
 
@@ -187,4 +190,9 @@ int platform_get_memory(struct platform_memory *memory)
 uint64 platform_fdt_address(void)
 {
     return active_fdt;
+}
+
+uint64 platform_fdt_size(void)
+{
+    return active_fdt_size;
 }
