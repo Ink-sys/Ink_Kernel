@@ -74,6 +74,8 @@ static void print_help(void) {
     uart_puts("  version   Show kernel version\r\n");
     uart_puts("  ticks     Show delivered machine timer interrupts\r\n");
     uart_puts("  uptime    Show uptime in seconds (QEMU timer estimate)\r\n");
+    uart_puts("  meminfo   Show discovered physical memory\r\n");
+    uart_puts("  memtest   Test page allocation and freeing\r\n");
 }
 
 static void execute_command(const char *command) {
@@ -102,14 +104,14 @@ static void execute_command(const char *command) {
         if (platform_get_memory(&memory)) {
             uart_puts("Physical RAM base: ");
             print_hex(memory.base);
-            uart_puts("\\r\\nPhysical RAM size: ");
+            uart_puts("\r\nPhysical RAM size: ");
             print_unsigned(memory.size);
-            uart_puts(" bytes\\r\\n");
+            uart_puts(" bytes\r\n");
             uart_puts("FDT address: ");
             print_hex(platform_fdt_address());
-            uart_puts("\\r\\n");
+            uart_puts("\r\n");
         } else {
-            uart_puts("Physical RAM discovery is unavailable.\\r\\n");
+            uart_puts("Physical RAM discovery is unavailable.\r\n");
         }
     } else if (string_equal(command, "memtest")) {
         uint64 before = physmem_free_pages();
@@ -119,7 +121,7 @@ static void execute_command(const char *command) {
         if (first && !physmem_free_page(first)) ok = 0;
         if (second && !physmem_free_page(second)) ok = 0;
         if (physmem_free_pages() != before) ok = 0;
-        uart_puts(ok ? "Page allocator smoke test: PASS\\r\\n" : "Page allocator smoke test: FAIL\\r\\n");
+        uart_puts(ok ? "Page allocator smoke test: PASS\r\n" : "Page allocator smoke test: FAIL\r\n");
     } else if (string_equal(command, "about")) {
         uart_puts("Ink Kernel is an experimental 64-bit RISC-V kernel.\r\n");
         uart_puts("Current focus: kernel console and command interface.\r\n");
