@@ -17,5 +17,6 @@ extern uint64 boot_fdt_pointer;
 int platform_init(uint64 fdt_address);
 int platform_get_memory(struct platform_memory *memory);
 uint64 platform_fdt_address(void);
+uint64 platform_fdt_size(void);
 
 #endif
