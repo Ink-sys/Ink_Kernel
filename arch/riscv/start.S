@@ -8,27 +8,19 @@
 .type _start, @function
 
 _start:
-    /*
-     * The current kernel has one shared boot stack and no per-hart state.
-     * Only hart 0 may perform early initialization; park other harts.
-     * QEMU's RISC-V -kernel boot convention supplies the hart ID in a0.
-     */
+    /* QEMU RISC-V direct boot passes hart ID in a0 and the FDT in a1. */
     bnez a0, secondary_hart_wait
+    mv s0, a1
 
-    /*
-     * Initialize gp without linker relaxation. The linker script defines
-     * __global_pointer$ in the small-data region.
-     */
     .option push
     .option norelax
     la gp, __global_pointer$
     .option pop
 
-    /* Establish a 16-byte-aligned kernel stack. */
     la sp, _stack_top
     andi sp, sp, -16
 
-    /* Clear .bss before entering C code. */
+    /* Clear .bss before publishing the boot FDT pointer. */
     la t0, __bss_start
     la t1, __bss_end
 1:
@@ -38,10 +30,11 @@ _start:
     j 1b
 
 2:
-    /* Install the machine-mode trap vector before entering C. */
+    la t0, boot_fdt_pointer
+    sd s0, 0(t0)
+
     la t0, machine_trap_vector
     csrw mtvec, t0
-
     call kmain
 
 kernel_halt:
@@ -49,10 +42,7 @@ kernel_halt:
     j kernel_halt
 
 secondary_hart_wait:
-    /*
-     * Secondary harts remain parked until per-hart stacks, synchronization,
-     * and an explicit secondary-hart startup protocol are implemented.
-     */
+    /* No per-hart stacks or secondary startup protocol exist yet. */
     wfi
     j secondary_hart_wait
 
