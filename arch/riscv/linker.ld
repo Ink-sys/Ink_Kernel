@@ -40,4 +40,6 @@ SECTIONS {
   _stack_bottom = .;
   . += 0x4000;
   _stack_top = .;
+  . = ALIGN(16);
+  _kernel_end = .;
 }
