@@ -88,6 +88,20 @@ This document defines the features and release gates for a small, stable, 64-bit
 
 **Exit criteria:** user-space test programs can use loopback and the QEMU virtual network for documented basic operations; malformed packets and device failures are handled without kernel crashes.
 
+## Phase 7 — Developer environment and AI applications
+
+**Goal:** let people create and run their own programs and use network-connected developer tools, including AI applications, without putting application complexity inside the kernel.
+
+- Keep the kernel responsible for isolation, memory, scheduling, device access, and stable system-call interfaces.
+- Provide a documented user-space application ABI, executable format, process model, and file APIs before claiming support for third-party apps.
+- Build a small user-space runtime and command environment with a compiler/toolchain workflow so developers can build, install, launch, and remove their own projects.
+- Provide networking APIs to user applications; network clients and developer tools must run outside kernel privilege.
+- Explore an AI application/runtime layer in user space. Start with small CPU-compatible inference workloads; optional accelerators and larger models require separately supported hardware, drivers, memory, and runtime components.
+- Keep AI model loading, parsing, and inference out of kernel mode. A faulty model or application must not be able to crash or compromise the kernel.
+- Document supported executable formats, languages, libraries, model formats, memory limits, and hardware requirements as they become real and tested.
+
+**Exit criteria:** a developer can build and run at least one independent user application using documented tools; a network client can use the supported network API; and an AI demo runs as a user-space application on a documented supported configuration. None of these capabilities are considered implemented until tested end to end.
+
 ## Console, ASCII art, and driver scope
 
 - Keep the UART text console as the reliable baseline.
@@ -112,4 +126,4 @@ A release candidate is not stable until all of the following are true:
 
 ## Current implementation status
 
-The existing v0.1.0 foundation boots in M-mode, provides a UART CLI, saves/restores integer trap context, and has a QEMU machine timer tick. It does not yet implement virtual memory, user mode, syscalls, independent applications, scheduling, filesystem storage, or networking. Those features must be implemented and validated in the phases above before a stable v1 release can be claimed.
+The existing v0.1.0 foundation boots in M-mode, provides a UART CLI, saves/restores integer trap context, and has a QEMU machine timer tick. It does not yet implement virtual memory, user mode, syscalls, independent applications, scheduling, filesystem storage, networking, or AI application/runtime support. Those features must be implemented and validated in the phases above before they can be claimed as available.
