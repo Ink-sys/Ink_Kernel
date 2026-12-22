@@ -36,13 +36,19 @@ jobs:
             sleep 0.2
             printf 'info\r'
             sleep 0.2
+            printf 'about\r'
+            sleep 0.2
+            printf 'status\r'
+            sleep 0.2
             printf 'echo CI_OK\r'
             sleep 0.2
             printf 'banner\r'
             sleep 0.2
             printf 'version\r'
-            sleep 0.3
+            sleep 0.2
             printf 'ticks\r'
+            sleep 0.2
+            printf 'uptime\r'
           } | timeout 10s qemu-system-riscv64 \
             -machine virt -nographic -bios none -kernel build/ink.elf \
             > qemu-output.log 2>&1
@@ -58,12 +64,16 @@ jobs:
 
           cat qemu-output.log
           grep -Fq "Ink Kernel CLI" qemu-output.log
-          grep -Fq "Available commands:" qemu-output.log
+          grep -Fq "<INK>" qemu-output.log
+          grep -Fq "Ink Kernel commands:" qemu-output.log
           grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
+          grep -Fq "Current focus: kernel console and command interface." qemu-output.log
+          grep -Fq "Kernel status: running" qemu-output.log
           grep -Fq "CI_OK" qemu-output.log
           grep -Fq "R V 6 4" qemu-output.log
           grep -Fq "Ink Kernel version 0.1.0" qemu-output.log
           grep -Eq "Timer ticks: [1-9][0-9]*" qemu-output.log
+          grep -Eq "Uptime estimate: [1-9][0-9]* seconds" qemu-output.log
 
       - name: Upload kernel ELF
         uses: actions/upload-artifact@v4
