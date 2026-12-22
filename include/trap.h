@@ -10,6 +10,6 @@ typedef struct {
     unsigned long x[32];
 } riscv_trap_frame_t;
 
-void machine_trap_handler(const riscv_trap_frame_t *frame);
+void machine_trap_handler(riscv_trap_frame_t *frame);
 
 #endif
