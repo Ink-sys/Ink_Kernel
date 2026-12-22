@@ -61,7 +61,7 @@ jobs:
           grep -Fq "Available commands:" qemu-output.log
           grep -Fq "Architecture: RISC-V 64-bit" qemu-output.log
           grep -Fq "CI_OK" qemu-output.log
-          grep -Fq "INK KERNEL" qemu-output.log
+          grep -Fq "R V 6 4" qemu-output.log
           grep -Fq "Ink Kernel version 0.1.0" qemu-output.log
           grep -Eq "Timer ticks: [1-9][0-9]*" qemu-output.log
 
