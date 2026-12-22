@@ -4,14 +4,13 @@
 
 #include "cli.h"
 #include "uart.h"
+#include "../include/timer.h"
 
 #define CLI_BUFFER_SIZE 128
 
 static int string_equal(const char *a, const char *b) {
     while (*a != '\0' && *b != '\0') {
-        if (*a != *b) {
-            return 0;
-        }
+        if (*a != *b) return 0;
         a++;
         b++;
     }
@@ -20,13 +19,29 @@ static int string_equal(const char *a, const char *b) {
 
 static int starts_with(const char *text, const char *prefix) {
     while (*prefix != '\0') {
-        if (*text != *prefix) {
-            return 0;
-        }
+        if (*text != *prefix) return 0;
         text++;
         prefix++;
     }
     return 1;
+}
+
+static void print_unsigned(unsigned long value) {
+    char digits[20];
+    unsigned int count = 0;
+
+    if (value == 0) {
+        uart_putc('0');
+        return;
+    }
+
+    while (value != 0 && count < sizeof(digits)) {
+        digits[count++] = (char)('0' + (value % 10UL));
+        value /= 10UL;
+    }
+
+    while (count > 0)
+        uart_putc(digits[--count]);
 }
 
 static void print_prompt(void) {
@@ -40,16 +55,12 @@ static void print_help(void) {
     uart_puts("  echo     Print text to the terminal\r\n");
     uart_puts("  info     Show kernel information\r\n");
     uart_puts("  version  Show kernel version\r\n");
+    uart_puts("  ticks    Show delivered machine timer interrupts\r\n");
 }
 
 static void execute_command(const char *command) {
-    while (*command == ' ') {
-        command++;
-    }
-
-    if (*command == '\0') {
-        return;
-    }
+    while (*command == ' ') command++;
+    if (*command == '\0') return;
 
     if (string_equal(command, "help")) {
         print_help();
@@ -67,6 +78,10 @@ static void execute_command(const char *command) {
         uart_puts("Console: 16550 UART\r\n");
     } else if (string_equal(command, "version")) {
         uart_puts("Ink Kernel version 0.1.0\r\n");
+    } else if (string_equal(command, "ticks")) {
+        uart_puts("Timer ticks: ");
+        print_unsigned(timer_get_ticks());
+        uart_puts("\r\n");
     } else {
         uart_puts("Unknown command: ");
         uart_puts(command);
@@ -88,9 +103,7 @@ void cli_run(void) {
 
         if (skip_lf) {
             skip_lf = 0;
-            if (c == '\n') {
-                continue;
-            }
+            if (c == '\n') continue;
         }
 
         if (c == '\r' || c == '\n') {
