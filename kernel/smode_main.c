@@ -43,8 +43,8 @@ static void smode_log_hex(const char *label, unsigned long value)
     buffer[16] = 0;
     uart_puts(label);
     uart_puts(buffer);
-    uart_putc('\\r');
-    uart_putc('\\n');
+    uart_putc('\r');
+    uart_putc('\n');
 }
 
 static unsigned int fdt_read_be32(const unsigned char *p)
@@ -57,12 +57,12 @@ static int fdt_string_equal(const char *value, unsigned int limit,
                              const char *expected)
 {
     unsigned int i = 0;
-    while (expected[i] != '\\0') {
+    while (expected[i] != '\0') {
         if (i >= limit || value[i] != expected[i])
             return 0;
         ++i;
     }
-    return i < limit && value[i] == '\\0';
+    return i < limit && value[i] == '\0';
 }
 
 static unsigned int fdt_align4(unsigned int value)
@@ -104,7 +104,7 @@ static unsigned long smode_fdt_timebase_frequency(unsigned long address)
             const char *name = (const char *)(structure + pos);
             unsigned int len = 0;
 
-            while (len < struct_size - pos && name[len] != '\\0')
+            while (len < struct_size - pos && name[len] != '\0')
                 ++len;
             if (len == struct_size - pos)
                 return 0;
