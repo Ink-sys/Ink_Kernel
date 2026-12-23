@@ -107,6 +107,7 @@ jobs:
           grep -Fq "Ink S-mode kernel entered" qemu-smode-output.log
           grep -Fq "Supervisor privilege confirmed" qemu-smode-output.log
           grep -Fq "OpenSBI FDT hand-off received" qemu-smode-output.log
+          grep -Fq "S-mode ecall trap test: PASS" qemu-smode-output.log
 
       - name: Upload kernel ELF
         uses: actions/upload-artifact@v4
