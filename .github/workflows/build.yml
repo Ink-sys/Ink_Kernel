@@ -32,29 +32,29 @@ jobs:
           set +e
           {
             sleep 1
-            printf 'help\\r'
+            printf 'help\r'
             sleep 0.2
-            printf 'info\\r'
+            printf 'info\r'
             sleep 0.2
-            printf 'meminfo\\r'
+            printf 'meminfo\r'
             sleep 0.2
-            printf 'memtest\\r'
+            printf 'memtest\r'
             sleep 0.2
-            printf 'about\\r'
+            printf 'about\r'
             sleep 0.2
-            printf 'status\\r'
+            printf 'status\r'
             sleep 0.2
-            printf 'echo CI_OK\\r'
+            printf 'echo CI_OK\r'
             sleep 0.2
-            printf 'banner\\r'
+            printf 'banner\r'
             sleep 0.2
-            printf 'version\\r'
+            printf 'version\r'
             sleep 0.2
-            printf 'ticks\\r'
+            printf 'ticks\r'
             sleep 0.2
-            printf 'uptime\\r'
-          } | timeout 10s qemu-system-riscv64 \\
-            -machine virt -nographic -bios none -kernel build/ink.elf \\
+            printf 'uptime\r'
+          } | timeout 10s qemu-system-riscv64 \
+            -machine virt -nographic -bios none -kernel build/ink.elf \
             > qemu-output.log 2>&1
           qemu_status=$?
           set -e
@@ -89,8 +89,8 @@ jobs:
         shell: bash
         run: |
           set +e
-          timeout 5s qemu-system-riscv64 \\
-            -machine virt -nographic -bios default -kernel build/ink-smode.elf \\
+          timeout 5s qemu-system-riscv64 \
+            -machine virt -nographic -bios default -kernel build/ink-smode.elf \
             > qemu-smode-output.log 2>&1
           qemu_status=$?
           set -e
