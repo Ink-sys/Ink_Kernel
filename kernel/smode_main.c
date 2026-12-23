@@ -2,7 +2,7 @@
  * Copyright (c) 2026 Abhay Pratap Singh Sengar.
  * Licensed under the GNU Affero General Public License v3.0; see LICENSE.
  *
- * Minimal S-mode bring-up entry with a controlled delegated breakpoint test.
+ * Minimal S-mode bring-up entry with delegated breakpoint and register tests.
  */
 #include "../io/uart.h"
 #include "../include/log.h"
@@ -31,12 +31,28 @@ static void smode_log_hex(const char *label, unsigned long value)
     uart_putc('\\n');
 }
 
+int smode_register_results_check(const unsigned long *registers,
+                                 unsigned long expected_sp)
+{
+    unsigned int reg;
+
+    if (registers[0] != 0 || registers[2] != expected_sp)
+        return 0;
+
+    for (reg = 1; reg < 32; ++reg) {
+        if (reg == 2)
+            continue;
+        if (registers[reg] != (0x100UL + reg))
+            return 0;
+    }
+    return 1;
+}
+
 void smode_trap_handler(smode_trap_frame_t *frame)
 {
     /*
      * OpenSBI delegates breakpoint exceptions (cause 3) to S-mode on
-     * QEMU virt. A breakpoint may be a 16-bit C.EBREAK or a 32-bit
-     * EBREAK. Decode the instruction length before returning from it.
+     * QEMU virt. Decode the instruction length (compressed or 32-bit).
      */
     if (frame->scause == 3UL) {
         const volatile unsigned short *instruction =
@@ -63,6 +79,7 @@ void smode_kmain(void)
     unsigned long supervisor_status;
     unsigned long translation_control;
     unsigned long vector_address = (unsigned long)&smode_trap_vector;
+    int registers_ok;
 
     uart_init();
 
@@ -89,13 +106,13 @@ void smode_kmain(void)
     else
         log_warn("OpenSBI FDT pointer is null");
 
-    __asm__ volatile ("ebreak" ::: "memory");
-    if (smode_breakpoint_count == 1)
-        log_info("S-mode delegated breakpoint trap test: PASS");
+    registers_ok = smode_register_preservation_test();
+    if (registers_ok && smode_breakpoint_count == 1)
+        log_info("S-mode integer register preservation test: PASS");
     else
-        log_error("S-mode delegated breakpoint trap test: FAIL");
+        log_error("S-mode integer register preservation test: FAIL");
 
-    log_info("S-mode trap foundation ready; SBI timer work is pending");
+    log_info("S-mode SBI timer integration is pending");
 
     for (;;) {
         __asm__ volatile ("wfi");
