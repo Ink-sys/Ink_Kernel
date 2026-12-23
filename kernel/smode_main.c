@@ -11,6 +11,9 @@
 unsigned long smode_boot_fdt_pointer;
 static volatile unsigned long smode_ecall_count;
 static volatile unsigned long smode_ecall_test_pending;
+volatile unsigned long smode_trap_debug_sp;
+volatile unsigned long smode_trap_debug_gp;
+volatile unsigned long smode_trap_debug_scause;
 
 static void smode_log_hex(const char *label, unsigned long value)
 {
@@ -43,6 +46,9 @@ void smode_trap_handler(smode_trap_frame_t *frame)
     smode_log_hex("scause=0x", frame->scause);
     smode_log_hex("sepc=0x", frame->sepc);
     smode_log_hex("stval=0x", frame->stval);
+    smode_log_hex("raw_sp=0x", smode_trap_debug_sp);
+    smode_log_hex("raw_gp=0x", smode_trap_debug_gp);
+    smode_log_hex("raw_scause=0x", smode_trap_debug_scause);
     for (;;) {
         __asm__ volatile ("wfi");
     }
