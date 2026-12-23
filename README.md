@@ -1,26 +1,37 @@
 # Ink Kernel
 
-**Ink Kernel v0.1.0** is an experimental 64-bit RISC-V kernel. The current development focus is the kernel foundation and its interactive serial console; this project is not yet a complete operating system.
+**Ink Kernel v0.1.0** is an experimental 64-bit RISC-V kernel. It is a kernel bring-up project, not yet a complete operating system.
 
-The established console image boots on the QEMU `virt` machine in Machine Mode (M-mode). A separate, minimal OpenSBI/S-mode bring-up image is now provided for boot-contract validation; it is not yet a feature-equivalent replacement. User mode, virtual memory, scheduling, system calls, and storage are not implemented. Initial physical RAM discovery and a bounded single-hart physical page allocator are implemented for the current QEMU bring-up target.
+The established console image boots on QEMU `virt` in Machine Mode (M-mode). A separate OpenSBI/S-mode image validates the supervisor entry contract, FDT hand-off, and a controlled delegated breakpoint trap. The S-mode image is not yet feature-equivalent to the M-mode console image. Virtual memory, U-mode applications, system calls, scheduling, and storage are not implemented.
 
-## Project ownership and license
+## Project ownership and licence
 
 **Main creator and project copyright holder:** Abhay Pratap Singh Sengar.
 
-Unless a file or third-party component states otherwise, original Ink Kernel source code and documentation are © 2026 Abhay Pratap Singh Sengar. This attribution does not replace or override the GNU Affero General Public License v3.0. Third-party components remain governed by their own licenses.
+Unless a file or third-party component states otherwise, original Ink Kernel source code and documentation are © 2026 Abhay Pratap Singh Sengar. This attribution does not replace or override the GNU Affero General Public License v3.0. Third-party components remain governed by their own licences.
 
-## Current kernel features
+## Current M-mode kernel features
 
-- RV64 startup, kernel entry point, BSS initialization, and aligned kernel stack
+- RV64 startup, kernel entry point, BSS initialisation, and aligned kernel stack
 - Machine-mode trap vector with integer register save/restore and `mret`
 - Fatal diagnostics for unhandled traps (`mcause`, `mepc`, and `mtval`)
 - QEMU `virt` machine timer with a periodic tick counter
 - 16550-compatible UART console with polling input
 - Interactive command-line interface with backspace and a 127-character command limit
-- ANSI terminal clear and banner color helpers
+- ANSI terminal clear and banner colour helpers
 - INFO, WARN, and ERROR logging; panic handler; kernel assertions
-- Boot-time FDT parsing for the first RAM bank and `meminfo` reporting\n- A 4 KiB physical page allocator with kernel/FDT reservations and `memtest` smoke test\n- GitHub Actions build and QEMU command-line smoke test
+- Boot-time FDT parsing for the first RAM bank and `meminfo` reporting
+- A 4 KiB physical page allocator with kernel/FDT reservations and a `memtest` smoke test
+
+## S-mode bring-up status
+
+The separate S-mode image currently:
+- enters supervisor mode through OpenSBI on QEMU `virt`
+- confirms the FDT hand-off and initial bare address-translation state
+- installs an S-mode trap vector
+- handles one controlled delegated breakpoint and advances `sepc` by the decoded instruction length
+
+The latest CI run verifies this controlled path. It does **not** yet prove complete integer-register preservation, SBI timer delivery, general exception recovery, or U-mode support.
 
 ## Kernel console
 
@@ -43,20 +54,20 @@ Available commands:
 | `status` | Show running status and delivered timer ticks |
 | `version` | Show the kernel version |
 | `ticks` | Show delivered machine timer interrupts |
-| `uptime` | Show an uptime estimate from the timer tick count |\n| `meminfo` | Show the discovered physical RAM region and FDT address |\n| `memtest` | Allocate two distinct pages, free them, and verify the free-page count is restored |
+| `uptime` | Show an estimate based on the configured QEMU timer frequency |
+| `meminfo` | Show the discovered physical RAM region and FDT address |
+| `memtest` | Allocate two distinct pages, free them, and verify the free-page count is restored |
 
-The current `uptime` output is an estimate based on the configured QEMU `virt` timer frequency. It is not a portable real-time clock.
-
-This is a kernel command interface, not a filesystem shell. File and directory operations are not available because a filesystem and storage layer have not been implemented.
+This is a kernel command interface, not a filesystem shell. File and directory operations are unavailable because a filesystem and storage layer have not been implemented.
 
 ## Project structure
 
 ```text
-arch/riscv/   RISC-V startup, trap entry, and linker script
-kernel/       Kernel entry, logging, panic, traps, and timer
+arch/riscv/   RISC-V startup, trap entry, and linker scripts
+kernel/       Kernel entry, logging, panic, traps, memory, and timer
 io/           UART driver, console helpers, and command-line interface
 include/      Shared kernel interfaces
-build/        Generated kernel ELF (not source)
+build/        Generated kernel ELF files (ignored by Git)
 docs/         Architecture and development roadmap
 .github/      CI workflows
 ```
@@ -67,12 +78,12 @@ On Debian/Ubuntu:
 
 ```sh
 sudo apt update
-sudo apt install -y make gcc-riscv64-unknown-elf qemu-system-misc
+sudo apt install -y make gcc-riscv64-unknown-elf qemu-system-misc opensbi
 ```
 
 ## Build
 
-Build the existing M-mode console image:
+Build the M-mode console image:
 
 ```sh
 make
@@ -80,13 +91,13 @@ make
 
 Output: `build/ink.elf`.
 
-Build the separate minimal OpenSBI/S-mode image:
+Build the separate OpenSBI/S-mode image:
 
 ```sh
 make smode
 ```
 
-Output: `build/ink-smode.elf`. The S-mode image currently validates entry into supervisor privilege and the FDT hand-off; it does not yet provide the M-mode image's CLI, trap handling, or timer.
+Output: `build/ink-smode.elf`.
 
 Clean generated output:
 
@@ -94,46 +105,36 @@ Clean generated output:
 make clean
 ```
 
-## Run in QEMU
+## Run the M-mode image in QEMU
 
 ```sh
 qemu-system-riscv64 -machine virt -nographic -bios none -kernel build/ink.elf
 ```
 
-At the `<INK>` prompt, try:
-
-```text
-help
-info
-echo hello
-status
-version
-ticks
-uptime
-```
+At the `<INK>` prompt, try `help`, `info`, `meminfo`, `memtest`, `status`, `version`, `ticks`, and `uptime`.
 
 Exit QEMU with `Ctrl-A`, then `X` when using `-nographic`.
 
-## Physical memory scope\n\nThe boot FDT parser currently discovers the first RAM bank and reports its base and size. The physical page allocator manages up to the first 1 GiB of that bank in 4 KiB pages, using a statically allocated bitmap. It reserves the kernel image and boot FDT before exposing pages. Returned page addresses are physical addresses cast to pointers under the current QEMU `virt` identity-address assumption; this is not a virtual-memory allocator. The allocator is single-hart only and has no locking, does not yet parse all FDT reserved-memory regions or multiple RAM banks, and is not a general board-support implementation. `memtest` is a boot-console smoke test, not exhaustive allocator verification.\n\n## Timer and trap scope
+## Physical memory scope
 
-The current timer implementation targets hart 0 on QEMU `virt` and assumes a 10 MHz timebase with the QEMU CLINT-compatible register layout. It is not yet discovered through the device tree and is not portable to arbitrary RISC-V boards.
+The boot FDT parser discovers the first RAM bank. The physical page allocator manages up to the first 1 GiB of that bank in 4 KiB pages using a statically allocated bitmap. It reserves the kernel image and boot FDT before exposing pages. Returned page addresses are physical addresses cast to pointers under the current QEMU `virt` identity-address assumption; this is not a virtual-memory allocator. The allocator is single-hart only, has no locking, does not yet parse all FDT reserved-memory regions or multiple RAM banks, and is not a general board-support implementation. `memtest` is a boot-console smoke test, not exhaustive allocator verification.
 
-The trap entry saves the integer register context, dispatches the machine timer interrupt, restores the saved context, and executes `mret`. Unexpected synchronous exceptions and unsupported interrupts remain fatal. This is not yet a general exception-recovery system. FPU/vector state is not saved; the current build target does not enable those extensions.
+## Timer and trap scope
 
-## Future direction
+The M-mode timer targets hart 0 on QEMU `virt` and assumes a 10 MHz timebase with the QEMU CLINT-compatible register layout. It is not yet discovered through the device tree and is not portable to arbitrary RISC-V boards.
 
-The longer-term roadmap describes possible kernel milestones beyond the current console-focused work, including platform discovery, memory management, privilege separation, scheduling, and storage. Those components are not claimed as implemented in this release.
+The M-mode trap entry saves integer register context, dispatches the machine timer interrupt, restores the saved context, and executes `mret`. FPU/vector state is not saved; those extensions are not enabled in the current build.
 
-See [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones.
+The S-mode trap test currently covers a controlled delegated breakpoint only. A dedicated full register-preservation test and SBI TIME timer integration remain outstanding.
 
 ## Automated checks
 
-GitHub Actions builds the M-mode image, boots QEMU, exercises the command interface, checks that the timer tick count is nonzero, then builds the separate S-mode image and checks its OpenSBI/QEMU boot and FDT hand-off. The S-mode test does not yet exercise supervisor traps or SBI timer interrupts. This is a focused integration test, not a substitute for additional unit tests, emulators, or hardware validation.
+GitHub Actions builds the M-mode image, boots QEMU, exercises the command interface, checks the memory smoke test and timer tick output, then builds the S-mode image and checks OpenSBI boot, supervisor entry, FDT hand-off, and the controlled breakpoint return. These are focused integration tests, not substitutes for broader unit tests, other emulators, or hardware validation.
 
 ## Disclaimer
 
 Ink Kernel is experimental software supplied **“AS IS” and without warranty of any kind**, to the maximum extent permitted by applicable law. It may contain bugs or incomplete features and is not intended for production, safety-critical, or mission-critical use. Test in an isolated emulator or disposable environment first.
 
-## License
+## Licence
 
 GNU Affero General Public License v3.0. See [LICENSE](LICENSE).
