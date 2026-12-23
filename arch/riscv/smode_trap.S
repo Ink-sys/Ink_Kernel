@@ -11,14 +11,15 @@
 smode_trap_vector:
     addi sp, sp, -288
 
+    /* Save temporaries before using one to construct the original SP. */
+    sd t0,    40(sp)
+    sd t1,    48(sp)
     sd zero,   0(sp)
     sd ra,     8(sp)
     addi t0, sp, 288
     sd t0,    16(sp)
     sd gp,    24(sp)
     sd tp,    32(sp)
-    sd t0,    40(sp) /* overwritten below with interrupted t0 is not possible here */
-    sd t1,    48(sp)
     sd t2,    56(sp)
     sd s0,    64(sp)
     sd s1,    72(sp)
