@@ -89,6 +89,8 @@ jobs:
       - name: Run OpenSBI S-mode boot test
         shell: bash
         run: |
+          echo "=== S-mode disassembly around trap and C handler ==="
+          riscv64-unknown-elf-objdump -d -S build/ink-smode.elf | sed -n '/<smode_trap_vector>/,/^$/p; /<smode_trap_handler>/,/^$/p; /<smode_kmain>/,/^$/p'
           set +e
           timeout 5s qemu-system-riscv64 \
             -machine virt -nographic -bios default -kernel build/ink-smode.elf \
