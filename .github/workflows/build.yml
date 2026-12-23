@@ -32,34 +32,33 @@ jobs:
           set +e
           {
             sleep 1
-            printf 'help\r'
+            printf 'help\\r'
             sleep 0.2
-            printf 'info\r'
+            printf 'info\\r'
             sleep 0.2
-            printf 'meminfo\r'
+            printf 'meminfo\\r'
             sleep 0.2
-            printf 'memtest\r'
+            printf 'memtest\\r'
             sleep 0.2
-            printf 'about\r'
+            printf 'about\\r'
             sleep 0.2
-            printf 'status\r'
+            printf 'status\\r'
             sleep 0.2
-            printf 'echo CI_OK\r'
+            printf 'echo CI_OK\\r'
             sleep 0.2
-            printf 'banner\r'
+            printf 'banner\\r'
             sleep 0.2
-            printf 'version\r'
+            printf 'version\\r'
             sleep 0.2
-            printf 'ticks\r'
+            printf 'ticks\\r'
             sleep 0.2
-            printf 'uptime\r'
-          } | timeout 10s qemu-system-riscv64 \
-            -machine virt -nographic -bios none -kernel build/ink.elf \
+            printf 'uptime\\r'
+          } | timeout 10s qemu-system-riscv64 \\
+            -machine virt -nographic -bios none -kernel build/ink.elf \\
             > qemu-output.log 2>&1
           qemu_status=$?
           set -e
 
-          # QEMU is expected to keep running after the commands are processed.
           if [ "$qemu_status" -ne 0 ] && [ "$qemu_status" -ne 124 ]; then
             cat qemu-output.log
             echo "QEMU exited unexpectedly with status $qemu_status"
@@ -86,19 +85,16 @@ jobs:
       - name: Build OpenSBI S-mode kernel
         run: make smode
 
-      - name: Run OpenSBI S-mode boot test
+      - name: Run OpenSBI S-mode boot and register-preservation test
         shell: bash
         run: |
-          echo "=== S-mode disassembly around trap and C handler ==="
-          riscv64-unknown-elf-objdump -d -S build/ink-smode.elf | sed -n '/<smode_trap_vector>/,/^$/p; /<smode_trap_handler>/,/^$/p; /<smode_kmain>/,/^$/p'
           set +e
-          timeout 5s qemu-system-riscv64 \
-            -machine virt -nographic -bios default -kernel build/ink-smode.elf \
+          timeout 5s qemu-system-riscv64 \\
+            -machine virt -nographic -bios default -kernel build/ink-smode.elf \\
             > qemu-smode-output.log 2>&1
           qemu_status=$?
           set -e
 
-          # A successful kernel remains in its idle loop until timeout.
           if [ "$qemu_status" -ne 0 ] && [ "$qemu_status" -ne 124 ]; then
             cat qemu-smode-output.log
             echo "OpenSBI/QEMU exited unexpectedly with status $qemu_status"
@@ -109,7 +105,7 @@ jobs:
           grep -Fq "Ink S-mode kernel entered" qemu-smode-output.log
           grep -Fq "Supervisor privilege confirmed" qemu-smode-output.log
           grep -Fq "OpenSBI FDT hand-off received" qemu-smode-output.log
-          grep -Fq "S-mode delegated breakpoint trap test: PASS" qemu-smode-output.log
+          grep -Fq "S-mode integer register preservation test: PASS" qemu-smode-output.log
 
       - name: Upload kernel ELF
         uses: actions/upload-artifact@v4
