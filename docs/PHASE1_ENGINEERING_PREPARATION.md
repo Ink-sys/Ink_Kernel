@@ -1,6 +1,6 @@
 # Phase 1 Engineering Preparation
 
-**Status:** P1.1 implementation started; OpenSBI boot verification is pending  
+**Status:** P1.1 boot verification and initial P1.2 ecall trap test implemented; CI verification pending  
 **Target architecture:** OpenSBI firmware, RV64 S-mode kernel, U-mode applications  
 **Initial platform:** QEMU `virt`, one hart  
 **Working branch:** `main`
@@ -34,11 +34,11 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 
 ### P1.2 — Supervisor trap entry and dispatch
 
-- Introduce an S-mode trap vector using `stvec`.
-- Define a documented trap-frame layout shared by assembly and C.
-- Save and restore every integer register required by the calling and trap-return conventions.
-- Dispatch using `scause`; capture `sepc` and `stval` for diagnostics.
-- Return using `sret` only after validating the saved return state.
+- [x] Introduce an S-mode trap vector using `stvec`.
+- [x] Define a documented trap-frame layout shared by assembly and C.
+- [ ] Verify complete integer-register preservation with a dedicated test.
+- [x] Dispatch the controlled S-mode `ecall` using `scause`; capture `sepc` and `stval` in the frame.
+- [x] Return from the controlled S-mode `ecall` using `sret` after advancing the saved `sepc`.
 - Keep unexpected exceptions diagnosable and fail safely; do not add recovery behaviour without a defined policy.
 
 ### P1.3 — SBI timer integration
@@ -97,11 +97,11 @@ A successful compile is necessary but not sufficient. Each test must be repeatab
 
 ## 7. Current known boundary
 
-The current repository baseline is an M-mode QEMU bring-up kernel. Its trap return uses `mret`, and its timer relies on QEMU `virt` CLINT-compatible addresses and a fixed timebase assumption. Those components are useful as a reference but do not satisfy the S-mode/OpenSBI contract. Phase 1 must add and validate the S-mode path rather than changing privilege labels or reusing M-mode CSR and interrupt logic unchanged.
+The current repository retains an M-mode QEMU bring-up kernel alongside a separately tested S-mode entry. Its trap return uses `mret`, and its timer relies on QEMU `virt` CLINT-compatible addresses and a fixed timebase assumption. Those components are useful as a reference but do not satisfy the S-mode/OpenSBI contract. Phase 1 must add and validate the S-mode path rather than changing privilege labels or reusing M-mode CSR and interrupt logic unchanged.
 
 ## 8. Definition of Phase 1 done
 
-- [ ] OpenSBI boots the dedicated S-mode kernel target on QEMU `virt` (implementation and CI test added; result pending).
+- [x] OpenSBI boots the dedicated S-mode kernel target on QEMU `virt` (CI run #81 passed).
 - [ ] S-mode trap entry/return passes register-preservation tests.
 - [ ] Synchronous exception diagnostics report the required CSRs.
 - [ ] SBI TIME timer interrupts are repeatable and do not corrupt interrupted execution.
