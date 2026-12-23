@@ -56,7 +56,8 @@ Remaining:
 
 ### Phase 2 — Physical and virtual memory
 
-- [ ] Specify physical address map, kernel image layout, RAM discovery, and reserved-memory policy.
+- [x] Define the initial Sv39, physical-memory ownership, identity-map transition, and validation design in [PHASE2_MEMORY_DESIGN.md](PHASE2_MEMORY_DESIGN.md).
+- [ ] Implement and test the specified physical address map, kernel image layout, RAM discovery, and reserved-memory policy.
 - [ ] Harden FDT parsing and cover malformed/truncated trees.
 - [ ] Generalise physical page allocation beyond the current first-bank/identity-map assumptions.
 - [ ] Implement page-table creation, mapping, unmapping, and permission changes.
