@@ -74,7 +74,7 @@ docs/         Architecture and development roadmap
 
 ## Engineering roadmap and release status
 
-The planned path to Ink OS 1.0.0 is documented in [Ink OS 1.0.0 Engineering Roadmap](docs/INK_OS_1.0_ROADMAP.md). The stable-release gate is defined in [Stable Release Criteria](docs/STABLE_RELEASE_CRITERIA.md). These documents describe future work; unchecked items are not implemented claims. Ink Kernel remains experimental and is not currently a stable operating system.
+The planned path to Ink OS 1.0.0 is documented in [Ink OS 1.0.0 Engineering Roadmap](docs/INK_OS_1.0_ROADMAP.md). The stable-release gate is defined in [Stable Release Criteria](docs/STABLE_RELEASE_CRITERIA.md). The Phase 2 memory architecture is specified in [Physical and Virtual Memory Design](docs/PHASE2_MEMORY_DESIGN.md). These documents describe future work; unchecked items are not implemented claims. Ink Kernel remains experimental and is not currently a stable operating system.
 
 ## Requirements
 
