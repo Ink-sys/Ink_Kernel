@@ -108,6 +108,7 @@ jobs:
           grep -Fq "S-mode integer register preservation test: PASS" qemu-smode-output.log
           grep -Fq "S-mode SBI TIME interrupt test: PASS" qemu-smode-output.log
           grep -Fq "S-mode IRQ-safe spinlock test: PASS" qemu-smode-output.log
+          grep -Fq "S-mode illegal-instruction exception test: PASS" qemu-smode-output.log
 
       - name: Upload kernel ELF
         uses: actions/upload-artifact@v4
