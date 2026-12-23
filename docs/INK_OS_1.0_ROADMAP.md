@@ -46,10 +46,10 @@ Current verified work:
 
 Remaining:
 - [ ] Test additional synchronous exception classes and document fatal/recoverable policy.
-- [ ] Implement interrupt save/restore helpers that restore the previous interrupt state.
-- [ ] Confirm compiler/ISA atomic support and implement documented atomic wrappers.
-- [ ] Implement a single-hart spinlock with an explicit interrupt/deadlock policy.
-- [ ] Test critical-section state restoration, atomic ordering, and lock/unlock behaviour.
+- [x] Implement interrupt save/restore helpers that restore the previous SIE state.
+- [ ] Add a general documented atomic API beyond the AMO operation currently used by the lock.
+- [x] Implement a single-hart IRQ-safe spinlock with an explicit non-recursive/deadlock policy.
+- [x] Test interrupt-state restoration and lock/unlock behaviour in QEMU CI run #123.
 - [ ] Document unsupported FPU/vector context and enforce the disabled policy.
 
 **Exit gate:** All remaining tests pass in CI; trap and interrupt behaviour is documented; no SMP claim is made.
@@ -156,11 +156,12 @@ Do not start all phases simultaneously. Follow dependency order:
 
 ## 4. Current project status
 
-At the time this document was written, CI run #114 verified:
+At the time this document was updated, CI run #123 verified:
 - M-mode build and CLI smoke test.
 - S-mode build and OpenSBI boot.
 - S-mode integer-register preservation test.
 - SBI TIME supervisor timer test, with three timer ticks.
+- Single-hart IRQ-safe spinlock test, including restoration of previously enabled and disabled SIE states.
 
 This does not yet establish a complete operating system. Virtual memory, U-mode applications, syscalls, scheduling, device framework, filesystem, and userspace are future work.
 
