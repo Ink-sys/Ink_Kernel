@@ -210,16 +210,7 @@ void smode_trap_handler(smode_trap_frame_t *frame)
 
             ++smode_timer_ticks;
             /* The frequency is recorded before interrupts are enabled. */
-            extern int smode_illegal_instruction_test(void)
-{
-    smode_illegal_instruction_count = 0;
-    smode_allow_illegal_instruction_test = 1;
-    __asm__ volatile (".word 0xffffffff" ::: "memory");
-    smode_allow_illegal_instruction_test = 0;
-    return smode_illegal_instruction_count == 1UL;
-}
-
-unsigned long smode_timer_interval;
+            extern unsigned long smode_timer_interval;
             interval = smode_timer_interval;
             if (interval == 0 || now > (~0UL - interval) ||
                 !smode_sbi_set_timer(now + interval)) {
@@ -257,6 +248,15 @@ unsigned long smode_timer_interval;
     smode_log_hex("raw_scause=0x", smode_trap_debug_scause);
     for (;;)
         __asm__ volatile ("wfi");
+}
+
+int smode_illegal_instruction_test(void)
+{
+    smode_illegal_instruction_count = 0;
+    smode_allow_illegal_instruction_test = 1;
+    __asm__ volatile (".word 0xffffffff" ::: "memory");
+    smode_allow_illegal_instruction_test = 0;
+    return smode_illegal_instruction_count == 1UL;
 }
 
 unsigned long smode_timer_interval;
