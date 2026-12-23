@@ -1,6 +1,6 @@
 # Phase 1 Engineering Preparation
 
-**Status:** S-mode boot, FDT hand-off, controlled breakpoint handling, full integer-register preservation, and repeated SBI TIME supervisor timer delivery are implemented and verified in CI. Synchronisation primitives and broader exception coverage remain outstanding.  
+**Status:** S-mode boot, FDT hand-off, controlled breakpoint handling, full integer-register preservation, repeated SBI TIME timer delivery, and a tested single-hart IRQ-safe spinlock are verified in CI. Broader exception coverage and a general atomic API remain outstanding.  
 **Target architecture:** OpenSBI firmware, RV64 S-mode kernel, U-mode applications  
 **Initial platform:** QEMU `virt`, one hart  
 **Working branch:** `main`
@@ -49,9 +49,10 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 
 ### P1.4 — Synchronisation foundation
 
-- [ ] Define interrupt save/restore helpers for local critical sections.
-- [ ] Implement atomic primitives after confirming compiler and ISA support.
-- [ ] Add a single-hart spinlock with a documented interrupt interaction policy.
+- [x] Define interrupt save/restore helpers that preserve the previous SIE state.
+- [ ] Add a general atomic API; the spinlock currently uses RISC-V A-extension AMOs directly.
+- [x] Add a single-hart non-recursive IRQ-safe spinlock with a documented interrupt interaction policy.
+- [x] Test lock acquisition/release and restoration of previously enabled and disabled SIE states in CI run #123.
 - [ ] Do not claim SMP safety before per-hart state, memory ordering, lock ownership, and deadlock policy are designed and tested.
 
 ### P1.5 — Floating-point and vector policy
