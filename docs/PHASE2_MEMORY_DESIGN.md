@@ -1,6 +1,6 @@
 # Phase 2 — Physical and Virtual Memory Design
 
-**Status:** Design baseline for review; implementation has not started.  
+**Status:** Design baseline; initial single-hart bitmap allocator API and isolated QEMU self-test implemented. FDT RAM discovery and live-memory integration remain outstanding.  
 **Target:** RV64, Sv39, QEMU `virt`, OpenSBI, S-mode, one hart.  
 **Page size:** 4 KiB.
 
@@ -58,7 +58,7 @@ The S-mode allocator will expose a small interface:
 - free a page only if it is aligned, inside managed RAM, currently allocated, and not reserved;
 - report total and free page counts.
 
-Initial implementation may use a bitmap. Metadata placement must be reserved before any page is returned. Allocation and free are single-hart only in this milestone; document that limitation in the interface.
+Initial implementation uses static bitmaps (bounded to 1 GiB) and a single-hart API. The current QEMU self-test uses a dedicated aligned BSS arena; it does not yet initialise the allocator from discovered physical RAM. Before general kernel use, FDT RAM discovery and reservations for the live kernel image, FDT, and allocator metadata must be wired into initialisation.
 
 Required invariants:
 1. No page outside discovered RAM is returned.
