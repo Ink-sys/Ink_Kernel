@@ -55,6 +55,14 @@ smode_trap_vector:
     csrr t0, sstatus
     sd t0, 280(sp)
 
+    /* Preserve raw entry state independently of the C frame pointer. */
+    la t1, smode_trap_debug_sp
+    sd sp, 0(t1)
+    la t1, smode_trap_debug_gp
+    sd gp, 0(t1)
+    la t1, smode_trap_debug_scause
+    sd t0, 0(t1)
+
     mv a0, sp
     call smode_trap_handler
 
