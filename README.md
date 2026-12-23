@@ -2,7 +2,7 @@
 
 **Ink Kernel v0.1.0** is an experimental 64-bit RISC-V kernel. It is a kernel bring-up project, not yet a complete operating system.
 
-The established console image boots on QEMU `virt` in Machine Mode (M-mode). A separate OpenSBI/S-mode image validates the supervisor entry contract, FDT hand-off, and a controlled delegated breakpoint trap. The S-mode image is not yet feature-equivalent to the M-mode console image. Virtual memory, U-mode applications, system calls, scheduling, and storage are not implemented.
+The established console image boots on QEMU `virt` in Machine Mode (M-mode). A separate OpenSBI/S-mode image validates supervisor entry, FDT hand-off, delegated breakpoint handling, integer-register preservation, and SBI TIME supervisor timer delivery. The S-mode image is still an experimental kernel foundation, not a complete operating system. Virtual memory, U-mode applications, system calls, scheduling, and storage are not implemented.
 
 ## Project ownership and licence
 
@@ -31,7 +31,7 @@ The separate S-mode image currently:
 - installs an S-mode trap vector
 - handles one controlled delegated breakpoint and advances `sepc` by the decoded instruction length
 
-The latest CI run verifies this controlled path. It does **not** yet prove complete integer-register preservation, SBI timer delivery, general exception recovery, or U-mode support.
+The latest verified CI run (#114) passes the full integer-register preservation test and a three-tick SBI TIME supervisor-interrupt test. General exception recovery, synchronisation primitives, virtual memory, and U-mode support remain future work.
 
 ## Kernel console
 
@@ -71,6 +71,10 @@ build/        Generated kernel ELF files (ignored by Git)
 docs/         Architecture and development roadmap
 .github/      CI workflows
 ```
+
+## Engineering roadmap and release status
+
+The planned path to Ink OS 1.0.0 is documented in [Ink OS 1.0.0 Engineering Roadmap](docs/INK_OS_1.0_ROADMAP.md). The stable-release gate is defined in [Stable Release Criteria](docs/STABLE_RELEASE_CRITERIA.md). These documents describe future work; unchecked items are not implemented claims. Ink Kernel remains experimental and is not currently a stable operating system.
 
 ## Requirements
 
@@ -125,11 +129,11 @@ The M-mode timer targets hart 0 on QEMU `virt` and assumes a 10 MHz timebase wit
 
 The M-mode trap entry saves integer register context, dispatches the machine timer interrupt, restores the saved context, and executes `mret`. FPU/vector state is not saved; those extensions are not enabled in the current build.
 
-The S-mode trap test currently covers a controlled delegated breakpoint only. A dedicated full register-preservation test and SBI TIME timer integration remain outstanding.
+The S-mode test suite currently covers a controlled delegated breakpoint, full integer-register preservation across that trap, and repeated SBI TIME supervisor timer delivery. Other synchronous exception classes and interrupt-safe synchronisation are not yet complete.
 
 ## Automated checks
 
-GitHub Actions builds the M-mode image, boots QEMU, exercises the command interface, checks the memory smoke test and timer tick output, then builds the S-mode image and checks OpenSBI boot, supervisor entry, FDT hand-off, and the controlled breakpoint return. These are focused integration tests, not substitutes for broader unit tests, other emulators, or hardware validation.
+GitHub Actions builds the M-mode image, boots QEMU, exercises the command interface, checks memory and timer smoke tests, then builds the S-mode image and checks OpenSBI boot, supervisor entry, FDT hand-off, integer-register preservation, and SBI TIME timer delivery. These are focused integration tests, not substitutes for broader unit tests, other emulators, or hardware validation.
 
 ## Disclaimer
 
