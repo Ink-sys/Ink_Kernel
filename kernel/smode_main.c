@@ -27,19 +27,21 @@ static void smode_log_hex(const char *label, unsigned long value)
     buffer[16] = 0;
     uart_puts(label);
     uart_puts(buffer);
-    uart_putc('\r');
-    uart_putc('\n');
+    uart_putc('\\r');
+    uart_putc('\\n');
 }
 
 void smode_trap_handler(smode_trap_frame_t *frame)
 {
     /*
      * OpenSBI delegates breakpoint exceptions (cause 3) to S-mode on
-     * QEMU virt. S-mode ecall (cause 9) is an SBI call into M-mode and
-     * must not be used as a test of this S-mode trap vector.
+     * QEMU virt. A breakpoint may be a 16-bit C.EBREAK or a 32-bit
+     * EBREAK. Decode the instruction length before returning from it.
      */
     if (frame->scause == 3UL) {
-        frame->sepc += 4UL;
+        const volatile unsigned short *instruction =
+            (const volatile unsigned short *)frame->sepc;
+        frame->sepc += ((*instruction & 3U) == 3U) ? 4UL : 2UL;
         smode_breakpoint_count++;
         return;
     }
