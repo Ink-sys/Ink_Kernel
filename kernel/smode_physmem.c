@@ -6,6 +6,7 @@
 #include "../include/smode_physmem.h"
 
 #define BITMAP_BYTES (SMODE_PHYSMEM_MAX_PAGES / 8UL)
+#define SMODE_PHYSMEM_MAX_RESERVATIONS 64UL
 
 static unsigned char allocated[BITMAP_BYTES];
 static unsigned char reserved_map[BITMAP_BYTES];
@@ -47,6 +48,7 @@ int smode_phys_init(unsigned long ram_start, unsigned long ram_size,
         (ram_start & (SMODE_PAGE_SIZE - 1UL)) != 0 ||
         (ram_size & (SMODE_PAGE_SIZE - 1UL)) != 0 ||
         ram_start > (~0UL - ram_size) ||
+        reserved_count > SMODE_PHYSMEM_MAX_RESERVATIONS ||
         (reserved_count != 0 && reserved == 0))
         return 0;
 
@@ -152,6 +154,9 @@ int smode_phys_allocator_selftest(void)
     void *pages[16];
     unsigned long i;
 
+    for (i = 0; i < sizeof(test_arena); ++i)
+        test_arena[i] = 0xa5U;
+
     exclusions[0].start = (unsigned long)test_arena;
     exclusions[0].end = exclusions[0].start + SMODE_PAGE_SIZE;
     exclusions[1].start = exclusions[0].end + 14UL * SMODE_PAGE_SIZE;
@@ -165,9 +170,13 @@ int smode_phys_allocator_selftest(void)
         return 0;
 
     for (i = 0; i < 14UL; ++i) {
+        unsigned long j;
         pages[i] = smode_phys_alloc_page();
         if (pages[i] == 0)
             return 0;
+        for (j = 0; j < SMODE_PAGE_SIZE; ++j)
+            if (((unsigned char *)pages[i])[j] != 0)
+                return 0;
     }
     if (smode_phys_alloc_page() != 0 || smode_phys_free_pages() != 0)
         return 0;
@@ -175,7 +184,8 @@ int smode_phys_allocator_selftest(void)
     if (!smode_phys_free_page(pages[5]) ||
         smode_phys_free_page(pages[5]) ||
         smode_phys_free_page((void *)((unsigned long)pages[6] + 1UL)) ||
-        smode_phys_free_page((void *)(exclusions[0].start)))
+        smode_phys_free_page((void *)(exclusions[0].start)) ||
+        smode_phys_free_page((void *)(exclusions[1].end)))
         return 0;
 
     pages[5] = smode_phys_alloc_page();
