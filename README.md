@@ -2,7 +2,7 @@
 
 **Ink Kernel v0.1.0** is an experimental 64-bit RISC-V kernel. The current development focus is the kernel foundation and its interactive serial console; this project is not yet a complete operating system.
 
-It currently boots on the QEMU `virt` machine in Machine Mode (M-mode). User mode, virtual memory, scheduling, system calls, and storage are not implemented. Initial physical RAM discovery and a bounded single-hart physical page allocator are implemented for the current QEMU bring-up target.
+The established console image boots on the QEMU `virt` machine in Machine Mode (M-mode). A separate, minimal OpenSBI/S-mode bring-up image is now provided for boot-contract validation; it is not yet a feature-equivalent replacement. User mode, virtual memory, scheduling, system calls, and storage are not implemented. Initial physical RAM discovery and a bounded single-hart physical page allocator are implemented for the current QEMU bring-up target.
 
 ## Project ownership and license
 
@@ -72,11 +72,21 @@ sudo apt install -y make gcc-riscv64-unknown-elf qemu-system-misc
 
 ## Build
 
+Build the existing M-mode console image:
+
 ```sh
 make
 ```
 
 Output: `build/ink.elf`.
+
+Build the separate minimal OpenSBI/S-mode image:
+
+```sh
+make smode
+```
+
+Output: `build/ink-smode.elf`. The S-mode image currently validates entry into supervisor privilege and the FDT hand-off; it does not yet provide the M-mode image's CLI, trap handling, or timer.
 
 Clean generated output:
 
@@ -118,7 +128,7 @@ See [docs/ROADMAP.md](docs/ROADMAP.md) for planned milestones.
 
 ## Automated checks
 
-GitHub Actions builds the ELF, boots QEMU, exercises the command interface, checks that the timer tick count is nonzero, and uploads the kernel artifact. This is a focused integration test, not a substitute for additional unit tests, emulators, or hardware validation.
+GitHub Actions builds the M-mode image, boots QEMU, exercises the command interface, checks that the timer tick count is nonzero, then builds the separate S-mode image and checks its OpenSBI/QEMU boot and FDT hand-off. The S-mode test does not yet exercise supervisor traps or SBI timer interrupts. This is a focused integration test, not a substitute for additional unit tests, emulators, or hardware validation.
 
 ## Disclaimer
 
