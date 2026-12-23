@@ -1,6 +1,6 @@
 # Phase 1 Engineering Preparation
 
-**Status:** P1.1 boot verification and initial P1.2 ecall trap test implemented; CI verification pending  
+**Status:** P1.1 boot verification and initial P1.2 delegated breakpoint trap test implemented; CI verification pending  
 **Target architecture:** OpenSBI firmware, RV64 S-mode kernel, U-mode applications  
 **Initial platform:** QEMU `virt`, one hart  
 **Working branch:** `main`
@@ -37,8 +37,9 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 - [x] Introduce an S-mode trap vector using `stvec`.
 - [x] Define a documented trap-frame layout shared by assembly and C.
 - [ ] Verify complete integer-register preservation with a dedicated test.
-- [x] Dispatch the controlled S-mode `ecall` using `scause`; capture `sepc` and `stval` in the frame.
-- [x] Return from the controlled S-mode `ecall` using `sret` after advancing the saved `sepc`.
+- [x] Dispatch a controlled delegated breakpoint exception (cause 3) using `scause`; capture `sepc` and `stval` in the frame.
+- [x] Return from the controlled breakpoint using `sret` after advancing the saved `sepc`.
+- [x] Document that S-mode `ecall` is an SBI request handled by M-mode firmware, not the S-mode trap-vector test; U-mode `ecall` (cause 8) will be tested after U-mode entry exists.
 - Keep unexpected exceptions diagnosable and fail safely; do not add recovery behaviour without a defined policy.
 
 ### P1.3 — SBI timer integration
