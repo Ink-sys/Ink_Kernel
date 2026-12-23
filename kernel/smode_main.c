@@ -25,6 +25,8 @@
 
 unsigned long smode_boot_fdt_pointer;
 static volatile unsigned long smode_breakpoint_count;
+static volatile unsigned long smode_illegal_instruction_count;
+static volatile int smode_allow_illegal_instruction_test;
 static volatile unsigned long smode_timer_ticks;
 static volatile int smode_timer_failed;
 volatile unsigned long smode_trap_debug_sp;
@@ -208,7 +210,16 @@ void smode_trap_handler(smode_trap_frame_t *frame)
 
             ++smode_timer_ticks;
             /* The frequency is recorded before interrupts are enabled. */
-            extern unsigned long smode_timer_interval;
+            extern int smode_illegal_instruction_test(void)
+{
+    smode_illegal_instruction_count = 0;
+    smode_allow_illegal_instruction_test = 1;
+    __asm__ volatile (".word 0xffffffff" ::: "memory");
+    smode_allow_illegal_instruction_test = 0;
+    return smode_illegal_instruction_count == 1UL;
+}
+
+unsigned long smode_timer_interval;
             interval = smode_timer_interval;
             if (interval == 0 || now > (~0UL - interval) ||
                 !smode_sbi_set_timer(now + interval)) {
@@ -217,6 +228,12 @@ void smode_trap_handler(smode_trap_frame_t *frame)
             }
             return;
         }
+    }
+
+    if (frame->scause == 2UL && smode_allow_illegal_instruction_test) {
+        frame->sepc += 4UL;
+        ++smode_illegal_instruction_count;
+        return;
     }
 
     /*
@@ -317,6 +334,11 @@ void smode_kmain(void)
         log_info("S-mode integer register preservation test: PASS");
     else
         log_error("S-mode integer register preservation test: FAIL");
+
+    if (smode_illegal_instruction_test())
+        log_info("S-mode illegal-instruction exception test: PASS");
+    else
+        log_error("S-mode illegal-instruction exception test: FAIL");
 
     if (smode_sync_selftest())
         log_info("S-mode IRQ-safe spinlock test: PASS");
