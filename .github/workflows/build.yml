@@ -20,7 +20,7 @@ jobs:
       - name: Install RISC-V toolchain and QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-misc
+          sudo apt-get install -y make gcc-riscv64-unknown-elf qemu-system-misc opensbi
           command -v qemu-system-riscv64
 
       - name: Build kernel
@@ -83,10 +83,37 @@ jobs:
           grep -Eq "Timer ticks: [1-9][0-9]*" qemu-output.log
           grep -Eq "Uptime estimate: [1-9][0-9]* seconds" qemu-output.log
 
+      - name: Build OpenSBI S-mode kernel
+        run: make smode
+
+      - name: Run OpenSBI S-mode boot test
+        shell: bash
+        run: |
+          set +e
+          timeout 5s qemu-system-riscv64 \
+            -machine virt -nographic -bios default -kernel build/ink-smode.elf \
+            > qemu-smode-output.log 2>&1
+          qemu_status=$?
+          set -e
+
+          # A successful kernel remains in its idle loop until timeout.
+          if [ "$qemu_status" -ne 0 ] && [ "$qemu_status" -ne 124 ]; then
+            cat qemu-smode-output.log
+            echo "OpenSBI/QEMU exited unexpectedly with status $qemu_status"
+            exit 1
+          fi
+
+          cat qemu-smode-output.log
+          grep -Fq "Ink S-mode kernel entered" qemu-smode-output.log
+          grep -Fq "Supervisor privilege confirmed" qemu-smode-output.log
+          grep -Fq "OpenSBI FDT hand-off received" qemu-smode-output.log
+
       - name: Upload kernel ELF
         uses: actions/upload-artifact@v4
         with:
           name: ink-kernel-elf
-          path: build/ink.elf
+          path: |
+            build/ink.elf
+            build/ink-smode.elf
           if-no-files-found: error
           retention-days: 30
