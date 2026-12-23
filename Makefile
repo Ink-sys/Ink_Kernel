@@ -11,7 +11,7 @@ SMODE_LDFLAGS = -T arch/riscv/smode_linker.ld -Wl,--build-id=none -Wl,--no-relax
 SRC = arch/riscv/start.S arch/riscv/trap.S kernel/kmain.c kernel/platform.c kernel/physmem.c kernel/log.c kernel/panic.c kernel/trap.c kernel/timer.c io/uart.c io/console.c io/cli.c
 
 OUT = build/ink.elf
-SMODE_SRC = arch/riscv/smode_start.S arch/riscv/smode_trap.S kernel/smode_main.c kernel/log.c io/uart.c
+SMODE_SRC = arch/riscv/smode_start.S arch/riscv/smode_trap.S arch/riscv/smode_regtest.S kernel/smode_main.c kernel/log.c io/uart.c
 SMODE_OUT = build/ink-smode.elf
 
 .PHONY: all smode clean
