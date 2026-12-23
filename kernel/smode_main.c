@@ -22,10 +22,11 @@ static void smode_log_hex(const char *label, unsigned long value)
         buffer[15U - i] = digits[value & 0xFUL];
         value >>= 4;
     }
-    buffer[16] = '\\0';
+    buffer[16] = 0;
     uart_puts(label);
     uart_puts(buffer);
-    uart_puts("\\r\\n");
+    uart_putc('\r');
+    uart_putc('\n');
 }
 
 void smode_trap_handler(smode_trap_frame_t *frame)
