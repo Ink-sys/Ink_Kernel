@@ -1,6 +1,6 @@
 # Phase 1 Engineering Preparation
 
-**Status:** S-mode boot, FDT hand-off, controlled breakpoint handling, and integer-register preservation test implemented; CI verification is required for the latest change. SBI TIME integration remains outstanding.  
+**Status:** S-mode boot, FDT hand-off, controlled breakpoint handling, full integer-register preservation, and repeated SBI TIME supervisor timer delivery are implemented and verified in CI. Synchronisation primitives and broader exception coverage remain outstanding.  
 **Target architecture:** OpenSBI firmware, RV64 S-mode kernel, U-mode applications  
 **Initial platform:** QEMU `virt`, one hart  
 **Working branch:** `main`
@@ -40,11 +40,12 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 
 ### P1.3 — SBI timer integration
 
-- [ ] Use the SBI TIME extension to request the next timer event from S-mode.
-- [ ] Check SBI return values and handle unsupported/error cases.
-- [ ] Handle supervisor timer interrupts and maintain a monotonic tick count.
-- [ ] Test repeated timer delivery and interrupted execution resumption.
-- [ ] Avoid carrying M-mode CLINT register assumptions into the S-mode timer driver.
+- [x] Parse `/cpus/timebase-frequency` from the OpenSBI FDT hand-off.
+- [x] Use the SBI TIME extension to request absolute timer deadlines from S-mode.
+- [x] Check SBI return values and stop the timer test safely on errors.
+- [x] Handle supervisor timer interrupts and maintain a tick count.
+- [x] Test three repeated timer deliveries and resumed kernel execution in QEMU CI.
+- [x] Keep the S-mode timer independent of M-mode CLINT register assumptions.
 
 ### P1.4 — Synchronisation foundation
 
@@ -74,16 +75,16 @@ A successful compile is necessary but not sufficient. Each test must be repeatab
 
 ## 5. Current verified boundary
 
-The previous CI run #102 passed the existing M-mode build and CLI smoke test, S-mode build, OpenSBI boot, FDT hand-off, and the earlier controlled breakpoint test. The new full register-preservation test is not verified until the CI run for its commit passes.
+CI run #114 passed the M-mode build and CLI smoke test, S-mode build, OpenSBI boot, full integer-register preservation test, and SBI TIME supervisor timer test. The QEMU log explicitly reports `S-mode SBI TIME interrupt test: PASS` and a timer tick count of 3.
 
 The M-mode timer remains QEMU `virt`-specific and uses a fixed timebase assumption. It is a reference implementation, not the S-mode SBI timer.
 
 ## 6. Definition of Phase 1 done
 
 - [x] OpenSBI boots the dedicated S-mode kernel target on QEMU `virt`.
-- [ ] S-mode trap entry/return passes a complete integer-register preservation test in CI.
+- [x] S-mode trap entry/return passes a complete integer-register preservation test in CI.
 - [ ] Synchronous exception diagnostics are covered by tests.
-- [ ] SBI TIME timer interrupts are repeatable and do not corrupt interrupted execution.
+- [x] SBI TIME timer interrupts are repeatable and do not corrupt interrupted execution in CI.
 - [ ] Critical-section interrupt-state handling is tested.
 - [ ] Atomic and spinlock primitives pass deterministic single-hart tests.
 - [x] CI runs S-mode checks separately from legacy M-mode checks.
