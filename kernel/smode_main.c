@@ -2,15 +2,14 @@
  * Copyright (c) 2026 Abhay Pratap Singh Sengar.
  * Licensed under the GNU Affero General Public License v3.0; see LICENSE.
  *
- * Minimal S-mode bring-up entry with a controlled supervisor ecall test.
+ * Minimal S-mode bring-up entry with a controlled delegated breakpoint test.
  */
 #include "../io/uart.h"
 #include "../include/log.h"
 #include "../include/smode_trap.h"
 
 unsigned long smode_boot_fdt_pointer;
-static volatile unsigned long smode_ecall_count;
-static volatile unsigned long smode_ecall_test_pending;
+static volatile unsigned long smode_breakpoint_count;
 volatile unsigned long smode_trap_debug_sp;
 volatile unsigned long smode_trap_debug_gp;
 volatile unsigned long smode_trap_debug_scause;
@@ -34,11 +33,14 @@ static void smode_log_hex(const char *label, unsigned long value)
 
 void smode_trap_handler(smode_trap_frame_t *frame)
 {
-    /* S-mode environment calls are delegated to this supervisor trap vector. */
-    if (frame->scause == 9UL) {
+    /*
+     * OpenSBI delegates breakpoint exceptions (cause 3) to S-mode on
+     * QEMU virt. S-mode ecall (cause 9) is an SBI call into M-mode and
+     * must not be used as a test of this S-mode trap vector.
+     */
+    if (frame->scause == 3UL) {
         frame->sepc += 4UL;
-        smode_ecall_count++;
-        smode_ecall_test_pending = 0;
+        smode_breakpoint_count++;
         return;
     }
 
@@ -85,12 +87,11 @@ void smode_kmain(void)
     else
         log_warn("OpenSBI FDT pointer is null");
 
-    smode_ecall_test_pending = 1;
-    __asm__ volatile ("ecall" ::: "memory");
-    if (smode_ecall_count == 1 && smode_ecall_test_pending == 0)
-        log_info("S-mode ecall trap test: PASS");
+    __asm__ volatile ("ebreak" ::: "memory");
+    if (smode_breakpoint_count == 1)
+        log_info("S-mode delegated breakpoint trap test: PASS");
     else
-        log_error("S-mode ecall trap test: FAIL");
+        log_error("S-mode delegated breakpoint trap test: FAIL");
 
     log_info("S-mode trap foundation ready; SBI timer work is pending");
 
