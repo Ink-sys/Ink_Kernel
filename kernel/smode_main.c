@@ -53,6 +53,18 @@ static unsigned int fdt_read_be32(const unsigned char *p)
            ((unsigned int)p[2] << 8) | (unsigned int)p[3];
 }
 
+static int fdt_string_equal(const char *value, unsigned int limit,
+                             const char *expected)
+{
+    unsigned int i = 0;
+    while (expected[i] != '\\0') {
+        if (i >= limit || value[i] != expected[i])
+            return 0;
+        ++i;
+    }
+    return i < limit && value[i] == '\\0';
+}
+
 static unsigned int fdt_align4(unsigned int value)
 {
     return (value + 3U) & ~3U;
@@ -127,16 +139,8 @@ static unsigned long smode_fdt_timebase_frequency(unsigned long address)
             property = strings + name_offset;
 
             if (depth == cpus_depth && cpus_depth != 0 &&
-                property[0] == 't' && property[1] == 'i' &&
-                property[2] == 'm' && property[3] == 'e' &&
-                property[4] == 'b' && property[5] == 'a' &&
-                property[6] == 's' && property[7] == 'e' &&
-                property[8] == '-' && property[9] == 'f' &&
-                property[10] == 'r' && property[11] == 'e' &&
-                property[12] == 'q' && property[13] == 'u' &&
-                property[14] == 'e' && property[15] == 'n' &&
-                property[16] == 'c' && property[17] == 'y' &&
-                property[18] == '\\0' && length == 4U)
+                fdt_string_equal(property, strings_size - name_offset,
+                                 "timebase-frequency") && length == 4U)
                 return fdt_read_be32(structure + pos);
 
             pos = fdt_align4(pos + length);
