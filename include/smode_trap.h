@@ -14,5 +14,8 @@ typedef struct {
 
 void smode_trap_vector(void);
 void smode_trap_handler(smode_trap_frame_t *frame);
+int smode_register_preservation_test(void);
+int smode_register_results_check(const unsigned long *registers,
+                                 unsigned long expected_sp);
 
 #endif
