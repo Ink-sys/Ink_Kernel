@@ -8,6 +8,7 @@
 #include "../include/log.h"
 #include "../include/smode_trap.h"
 #include "../include/smode_sync.h"
+#include "../include/smode_physmem.h"
 
 #define FDT_MAGIC 0xd00dfeedUL
 #define FDT_BEGIN_NODE 1U
@@ -339,6 +340,11 @@ void smode_kmain(void)
         log_info("S-mode illegal-instruction exception test: PASS");
     else
         log_error("S-mode illegal-instruction exception test: FAIL");
+
+    if (smode_phys_allocator_selftest())
+        log_info("S-mode physical page allocator test: PASS");
+    else
+        log_error("S-mode physical page allocator test: FAIL");
 
     if (smode_sync_selftest())
         log_info("S-mode IRQ-safe spinlock test: PASS");
