@@ -1,9 +1,9 @@
 # Phase 1 Engineering Preparation
 
-**Status:** Preparation baseline — implementation has not started  
+**Status:** P1.1 implementation started; OpenSBI boot verification is pending  
 **Target architecture:** OpenSBI firmware, RV64 S-mode kernel, U-mode applications  
 **Initial platform:** QEMU `virt`, one hart  
-**Working branch:** `phase1-engineering-prep`
+**Working branch:** `main`
 
 ## 1. Architecture decision
 
@@ -27,9 +27,9 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 
 ### P1.1 — S-mode boot contract
 
-- Document the OpenSBI/QEMU boot arrangement and the expected kernel entry state.
-- Specify the boot arguments and FDT hand-off contract.
-- Record assumptions about hart 0, address placement, stack alignment, and interrupt state.
+- [x] Add a separate S-mode image and initial OpenSBI/QEMU boot entry; automated runtime verification is pending.
+- [x] Define the initial hart ID (`a0`) and FDT pointer (`a1`) hand-off contract in the S-mode entry code.
+- [x] Record hart-0, `0x80200000` load-address, 16-byte stack alignment, bare `satp`, and supervisor-interrupt-disabled assumptions in the implementation.
 - Keep the current `-bios none` M-mode path available as a separate legacy bring-up target until the new path is proven.
 
 ### P1.2 — Supervisor trap entry and dispatch
@@ -88,12 +88,12 @@ A successful compile is necessary but not sufficient. Each test must be repeatab
 
 ## 6. Repository and review rules
 
-- Work on this feature branch; do not commit Phase 1 changes directly to `main`.
+- Make authorised Phase 1 changes directly on `main`, as requested by the project owner. Inspect current files and validate each focused change before committing.
 - Keep changes focused and reviewable. Avoid broad directory restructuring during the trap/timer bring-up.
 - Preserve the current M-mode path until the S-mode path has independent passing tests.
 - Do not mark a work package complete based only on source code existing.
 - Record exact toolchain, OpenSBI, QEMU, and command versions in the implementation documentation once selected.
-- Merge only after CI demonstrates the new S-mode tests and the existing baseline checks pass.
+- Keep the existing M-mode path intact. Treat S-mode work as unverified until the dedicated CI boot test passes.
 
 ## 7. Current known boundary
 
@@ -101,7 +101,7 @@ The current repository baseline is an M-mode QEMU bring-up kernel. Its trap retu
 
 ## 8. Definition of Phase 1 done
 
-- [ ] OpenSBI boots the dedicated S-mode kernel target on QEMU `virt`.
+- [ ] OpenSBI boots the dedicated S-mode kernel target on QEMU `virt` (implementation and CI test added; result pending).
 - [ ] S-mode trap entry/return passes register-preservation tests.
 - [ ] Synchronous exception diagnostics report the required CSRs.
 - [ ] SBI TIME timer interrupts are repeatable and do not corrupt interrupted execution.
