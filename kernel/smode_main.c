@@ -7,6 +7,7 @@
 #include "../io/uart.h"
 #include "../include/log.h"
 #include "../include/smode_trap.h"
+#include "../include/smode_sync.h"
 
 #define FDT_MAGIC 0xd00dfeedUL
 #define FDT_BEGIN_NODE 1U
@@ -316,6 +317,11 @@ void smode_kmain(void)
         log_info("S-mode integer register preservation test: PASS");
     else
         log_error("S-mode integer register preservation test: FAIL");
+
+    if (smode_sync_selftest())
+        log_info("S-mode IRQ-safe spinlock test: PASS");
+    else
+        log_error("S-mode IRQ-safe spinlock test: FAIL");
 
     timer_ok = smode_timer_test();
     if (timer_ok) {
