@@ -1,6 +1,6 @@
 # Phase 1 Engineering Preparation
 
-**Status:** M-mode baseline retained; S-mode boot, FDT hand-off, and controlled delegated breakpoint test pass in GitHub Actions run #99. Full S-mode register-preservation testing and SBI TIME integration remain outstanding.  
+**Status:** S-mode boot, FDT hand-off, controlled breakpoint handling, and integer-register preservation test implemented; CI verification is required for the latest change. SBI TIME integration remains outstanding.  
 **Target architecture:** OpenSBI firmware, RV64 S-mode kernel, U-mode applications  
 **Initial platform:** QEMU `virt`, one hart  
 **Working branch:** `main`
@@ -27,17 +27,16 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 
 - [x] Add a separate S-mode image and OpenSBI/QEMU boot entry.
 - [x] Define the initial hart ID (`a0`) and FDT pointer (`a1`) hand-off contract.
-- [x] Confirm hart 0, `0x80200000` load address, 16-byte stack alignment, bare `satp`, and supervisor-interrupt-disabled entry assumptions in the QEMU CI run.
-- [x] Keep the `-bios none` M-mode path available as a separate bring-up target.
+- [x] Confirm hart 0, `0x80200000` load address, 16-byte stack alignment, bare `satp`, and supervisor-interrupt-disabled entry assumptions in QEMU CI.
 
 ### P1.2 — Supervisor trap entry and dispatch
 
 - [x] Introduce an S-mode trap vector using `stvec`.
 - [x] Define a trap-frame layout shared by assembly and C.
-- [ ] Verify complete integer-register preservation with a dedicated test.
-- [x] Dispatch a controlled delegated breakpoint exception (cause 3), capturing `scause`, `sepc`, and `stval`.
-- [x] Return from the controlled breakpoint using `sret` after advancing the saved `sepc` by the decoded 2- or 4-byte instruction length.
-- [x] Keep the S-mode `ecall` distinction explicit: S-mode `ecall` requests an SBI service from M-mode firmware; U-mode `ecall` will be tested after U-mode entry exists.
+- [x] Add a dedicated test that loads distinct sentinel values into x1 and x3-x31, triggers a delegated breakpoint, and checks the saved values after `sret`; x0 and x2 are checked separately.
+- [x] Dispatch the controlled delegated breakpoint exception (cause 3), capturing `scause`, `sepc`, and `stval`.
+- [x] Decode 16-bit compressed and 32-bit breakpoint instruction lengths before advancing `sepc`.
+- [ ] Test other synchronous exception classes and define recovery policies before implementing recovery.
 
 ### P1.3 — SBI timer integration
 
@@ -64,7 +63,7 @@ Phase 1 is complete only when the S-mode trap path, timer delivery, context pres
 | Area | Required evidence |
 | --- | --- |
 | Boot contract | OpenSBI starts the S-mode image and the kernel confirms expected privilege state |
-| Trap frame | Dedicated test checks preservation of every saved integer register |
+| Trap frame | Dedicated test checks x0-x31 across a delegated trap, including the stack pointer |
 | Synchronous exception | Controlled test captures cause, PC, and trap value and follows the documented policy |
 | Timer | Repeated SBI timer events arrive; tick count advances and interrupted execution resumes |
 | Critical section | Interrupt state is restored to its prior state |
@@ -75,17 +74,17 @@ A successful compile is necessary but not sufficient. Each test must be repeatab
 
 ## 5. Current verified boundary
 
-GitHub Actions run #99 passed the current M-mode build and QEMU CLI smoke test, then built and booted the S-mode image through OpenSBI. The S-mode log confirmed supervisor privilege, FDT hand-off, and a controlled delegated breakpoint test. This does not yet prove full register preservation or timer interrupt handling.
+The previous CI run #102 passed the existing M-mode build and CLI smoke test, S-mode build, OpenSBI boot, FDT hand-off, and the earlier controlled breakpoint test. The new full register-preservation test is not verified until the CI run for its commit passes.
 
 The M-mode timer remains QEMU `virt`-specific and uses a fixed timebase assumption. It is a reference implementation, not the S-mode SBI timer.
 
 ## 6. Definition of Phase 1 done
 
 - [x] OpenSBI boots the dedicated S-mode kernel target on QEMU `virt`.
-- [ ] S-mode trap entry/return passes a complete integer-register preservation test.
+- [ ] S-mode trap entry/return passes a complete integer-register preservation test in CI.
 - [ ] Synchronous exception diagnostics are covered by tests.
 - [ ] SBI TIME timer interrupts are repeatable and do not corrupt interrupted execution.
 - [ ] Critical-section interrupt-state handling is tested.
 - [ ] Atomic and spinlock primitives pass deterministic single-hart tests.
-- [x] CI runs S-mode checks alongside, but separately from, legacy M-mode checks.
+- [x] CI runs S-mode checks separately from legacy M-mode checks.
 - [x] Documentation distinguishes implemented features from planned work.
