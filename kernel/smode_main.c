@@ -12,10 +12,26 @@ unsigned long smode_boot_fdt_pointer;
 static volatile unsigned long smode_ecall_count;
 static volatile unsigned long smode_ecall_test_pending;
 
+static void smode_log_hex(const char *label, unsigned long value)
+{
+    static const char digits[] = "0123456789abcdef";
+    char buffer[17];
+    unsigned int i;
+
+    for (i = 0; i < 16; ++i) {
+        buffer[15U - i] = digits[value & 0xFUL];
+        value >>= 4;
+    }
+    buffer[16] = '\\0';
+    uart_puts(label);
+    uart_puts(buffer);
+    uart_puts("\\r\\n");
+}
+
 void smode_trap_handler(smode_trap_frame_t *frame)
 {
-    /* Synchronous exception cause 9 is an ecall originating in S-mode. */
-    if (frame->scause == 9UL && smode_ecall_test_pending != 0) {
+    /* S-mode environment calls are delegated to this supervisor trap vector. */
+    if (frame->scause == 9UL) {
         frame->sepc += 4UL;
         smode_ecall_count++;
         smode_ecall_test_pending = 0;
@@ -23,6 +39,9 @@ void smode_trap_handler(smode_trap_frame_t *frame)
     }
 
     log_error("Unhandled S-mode trap; kernel halted");
+    smode_log_hex("scause=0x", frame->scause);
+    smode_log_hex("sepc=0x", frame->sepc);
+    smode_log_hex("stval=0x", frame->stval);
     for (;;) {
         __asm__ volatile ("wfi");
     }
