@@ -60,6 +60,7 @@ smode_trap_vector:
     sd sp, 0(t1)
     la t1, smode_trap_debug_gp
     sd gp, 0(t1)
+    ld t0, 264(sp)
     la t1, smode_trap_debug_scause
     sd t0, 0(t1)
 
